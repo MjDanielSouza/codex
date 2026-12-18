@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Codex</title>
+<style>
+:root {
+  color-scheme: dark;
+  --fundo: #191919;
+  --painel: #242424;
+  --elevado: #303030;
+  --veu: rgba(255,255,255,.09);
+  --veu-forte: rgba(255,255,255,.16);
+  --texto: #fff;
+  --texto-2: #d9d9d9;
+  --suave: #a8a8a8;
+  --verde: #87e64b;
+  --verde-claro: #9ff06a;
+  --verde-fundo: #1a4200;
+  --aviso: #ffb65c;
+  --margem: clamp(16px, 2.4vw, 32px);
+  --lateral: 248px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scrollbar-gutter: stable; scrollbar-color: #555 transparent; }
+html:has(dialog[open]) { overflow: hidden; }
+body {
+  margin: 0; background: var(--fundo); color: var(--texto);
+  font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+button, input, select { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, .marca { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--verde); outline-offset: 3px; }
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pular { position: fixed; z-index: 9; left: 16px; top: -80px; }
+.pular:focus { top: 16px; }
+
+/* Pílulas: filtros e ações */
+.pilula {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border-radius: 48px; background: var(--veu); color: var(--texto); text-decoration: none; white-space: nowrap;
+  transition: background-color .15s;
+}
+.pilula:hover { background: var(--veu-forte); }
+.pilula.verde { background: var(--verde); color: #191919; font-weight: 600; }
+.pilula.verde:hover { background: var(--verde-claro); }
+.pilula.redonda { width: 40px; padding: 0; flex: none; }
+.pilula:disabled { opacity: .4; cursor: default; }
+
+/* Menu lateral */
+.lateral {
+  position: fixed; inset: 0 auto 0 0; width: var(--lateral); height: auto; margin: 0; border: 0; padding: 24px 0 0;
+  display: flex; flex-direction: column; background: var(--fundo); color: var(--texto); border-right: 1px solid var(--veu); overflow: hidden;
+}
+.abas { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0 16px 16px; padding: 4px; border-radius: 12px; background: var(--painel); }
+.aba { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 6px; min-height: 36px; padding: 0 8px; border-radius: 8px; color: var(--texto-2); font-weight: 600; transition: background-color .15s; }
+.aba b { font-weight: 400; color: var(--suave); font-variant-numeric: tabular-nums; }
+.aba:hover { background: rgba(255,255,255,.05); }
+.aba[aria-selected=true] { background: var(--verde); color: #191919; }
+.aba[aria-selected=true] b { color: #191919; }
+.marca { padding: 0 24px 20px; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
+.rolagem { flex: 1; overflow-y: auto; padding: 4px 16px 24px; scrollbar-width: thin; }
+.grupo + .grupo { margin-top: 24px; }
+.grupo h2 { font-size: 14px; font-weight: 600; padding: 0 8px 6px; }
+.nav {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 4px 8px; border-radius: 8px;
+  color: var(--texto-2); text-align: left; transition: background-color .15s;
+}
+.nav span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.nav b { font-weight: 400; color: var(--suave); font-variant-numeric: tabular-nums; }
+.nav:hover { background: rgba(255,255,255,.05); }
+.nav[aria-pressed=true] { background: var(--veu); color: var(--texto); font-weight: 600; }
+.nav:focus-visible { outline-offset: -2px; }
+.progresso { padding: 16px 24px 20px; border-top: 1px solid var(--veu); color: var(--texto-2); }
+.progresso small { display: block; font-size: 12px; color: var(--suave); overflow-wrap: anywhere; }
+progress { appearance: none; display: block; width: 100%; height: 4px; margin: 10px 0 8px; border: 0; border-radius: 4px; background: #666; overflow: hidden; }
+progress::-webkit-progress-bar { background: #555; }
+progress::-webkit-progress-value { background: var(--verde); border-radius: 4px; }
+progress::-moz-progress-bar { background: var(--verde); }
+
+/* Conteúdo */
+.conteudo { margin-left: var(--lateral); min-height: 100vh; padding-bottom: 112px; }
+.topo { position: sticky; top: 0; z-index: 5; background: var(--fundo); padding: 16px var(--margem) 12px; display: flex; flex-wrap: wrap; gap: 12px 8px; align-items: center; }
+.busca {
+  flex: 1 1 320px; min-width: 0; display: flex; align-items: center; height: 56px; padding: 0 11px 0 24px; border-radius: 28px;
+  background: var(--painel); border: 1px solid var(--veu);
+}
+.busca:focus-within { border-color: var(--verde); }
+.busca input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; font-size: 15px; }
+.busca input::placeholder { color: var(--suave); opacity: 1; }
+.busca input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); margin-right: 10px; cursor: pointer; }
+.busca button { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #191919; display: grid; place-items: center; }
+.busca button:hover { background: var(--verde-claro); }
+.escolha { position: relative; display: inline-flex; max-width: 100%; }
+.escolha select { appearance: none; min-height: 40px; width: 100%; max-width: 230px; padding: 0 38px 0 16px; border: 0; border-radius: 48px; background: var(--veu); cursor: pointer; text-overflow: ellipsis; }
+.escolha select:hover { background: var(--veu-forte); }
+.escolha select.ativo { background: var(--texto); color: #191919; font-weight: 600; }
+.escolha option { background: var(--painel); color: var(--texto); font-weight: 400; }
+.escolha .ico { position: absolute; right: 14px; top: 12px; width: 16px; height: 16px; pointer-events: none; }
+.escolha select.ativo + .ico { color: #191919; }
+.abrir-menu { display: none; }
+
+.titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px var(--margem) 20px; min-height: 68px; }
+h1 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.titulo p { color: var(--suave); }
+.texto-botao { color: var(--verde); text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
+
+.grade:focus { outline: 0; }
+.grade { scroll-margin-top: 160px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px 16px; padding: 0 var(--margem); }
+.vazio { grid-column: 1 / -1; padding: 56px 24px; border-radius: 16px; background: var(--painel); text-align: center; color: var(--texto-2); }
+.vazio p { max-width: 46ch; margin: 0 auto 16px; }
+
+/* Cartão: a mídia domina, o texto fica fora dela */
+.cartao { position: relative; min-width: 0; }
+.midia { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--painel); }
+.midia img, .midia video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.midia video { opacity: 0; transition: opacity .2s; }
+.midia video.pronto { opacity: 1; }
+.cartao.marcado .midia { box-shadow: 0 0 0 3px var(--fundo), 0 0 0 5px var(--verde); }
+.abrir { display: block; outline: 0; }
+.abrir::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 12px; }
+.abrir:focus-visible::after, .marcar:focus-visible { outline: 2px solid #fff; }
+.abrir:focus-visible::after { outline-offset: 6px; }
+.sem-capa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--suave); text-align: center; padding: 16px; }
+.selos { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; pointer-events: none; }
+.selo { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.72); font-size: 12px; font-weight: 600; }
+.quadro { display: inline-block; flex: none; border: 1.5px solid currentColor; border-radius: 2px; }
+.linha-video { position: absolute; inset: auto 0 0; height: 3px; background: var(--verde); transform-origin: left; transform: scaleX(0); }
+.marcar {
+  position: absolute; z-index: 2; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(0,0,0,.72); color: #fff; transition: background-color .15s;
+}
+.marcar:hover { background: #000; }
+.marcar[aria-pressed=true] { background: var(--verde); color: #191919; }
+.legenda { padding: 10px 2px 0; }
+.legenda h2 { font: 600 15px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.legenda p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 2px; color: var(--suave); }
+.legenda p span { min-width: 0; overflow-wrap: anywhere; }
+.pendente { color: var(--aviso); }
+
+/* Barra da seleção */
+.barra {
+  position: fixed; z-index: 6; bottom: 20px; left: calc(var(--lateral) + (100% - var(--lateral)) / 2); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 8px 8px 8px 22px; border-radius: 32px;
+  background: var(--elevado); box-shadow: 0 12px 40px rgba(0,0,0,.55), 0 0 0 1px var(--veu);
+}
+.barra > span { margin-right: 10px; font-weight: 600; white-space: nowrap; }
+
+/* Visão ampliada */
+dialog { border: 0; padding: 0; margin: auto; color: var(--texto); background: var(--fundo); width: min(1280px, 100vw - 48px); max-width: none; height: fit-content; max-height: calc(100dvh - 48px); border-radius: 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+dialog::backdrop { background: rgba(0,0,0,.78); }
+.det-topo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 16px 24px 12px; background: var(--fundo); }
+.det-topo span { margin: 0 auto 0 8px; color: var(--suave); font-variant-numeric: tabular-nums; }
+.det { display: grid; grid-template: "video painel" auto "dentro painel" 1fr / minmax(0, 1fr) 360px; gap: 16px 24px; padding: 4px 24px 24px; align-items: start; }
+.det-video { grid-area: video; position: relative; aspect-ratio: var(--prop, 1.7778); border-radius: 12px; overflow: hidden; background: #000; }
+.det-video video, .det-video img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.det-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.det-video .sem-capa { background: var(--painel); }
+.selo.nota { background: #1f7a4d; }
+.det-video .selo { position: absolute; left: 12px; bottom: 12px; }
+.painel { grid-area: painel; background: var(--painel); border-radius: 16px; padding: 24px; display: grid; gap: 20px; }
+.painel h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.painel h3, .dentro h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+.autor { margin-top: 4px; color: var(--suave); overflow-wrap: anywhere; }
+.acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acoes .verde { grid-column: 1 / -1; min-height: 44px; }
+.acoes .larga { grid-column: 1 / -1; }
+.acoes .pilula { white-space: normal; text-align: center; line-height: 1.2; }
+.ficha { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; }
+.ficha dt { color: var(--suave); }
+.ficha dd { overflow-wrap: anywhere; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; }
+.etiquetas button { min-height: 32px; padding: 3px 12px; border-radius: 48px; border: 1px solid var(--veu-forte); text-align: left; overflow-wrap: anywhere; }
+.etiquetas button:hover { background: var(--veu); }
+.fontes li { overflow-wrap: anywhere; color: var(--texto-2); }
+.falta { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255,182,92,.1); display: grid; gap: 4px; }
+.falta strong { color: var(--aviso); font-weight: 600; overflow-wrap: anywhere; }
+.falta a, .caminho { overflow-wrap: anywhere; }
+.falta a { color: var(--texto); text-underline-offset: 3px; justify-self: start; }
+.caminho { color: var(--suave); font-size: 13px; }
+.dentro { grid-area: dentro; min-width: 0; }
+.dentro > section + section { margin-top: 24px; }
+.partes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.partes video, .partes img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 8px; background: #000; }
+.dentro .quadros { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--painel); }
+.prompt { background: var(--elevado); border-radius: 12px; padding: 12px 14px; }
+.prompt summary { cursor: pointer; font-weight: 600; }
+.prompt pre { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--texto-2); scrollbar-width: thin; }
+.cartao .copiar-prompt { position: relative; z-index: 2; margin-top: 6px; min-height: 32px; padding: 0 12px; font-size: 13px; }
+.estilo strong { display: block; font-size: 15px; font-weight: 600; color: var(--verde); }
+.estilo p + p { margin-top: 8px; color: var(--texto-2); }
+.dentro ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px 20px; color: var(--texto-2); }
+.dentro li { overflow-wrap: anywhere; padding: 5px 0; border-bottom: 1px solid var(--veu); }
+
+/* Conteúdo em pé (vertical, 4:5 e quadrado): o vídeo ganha coluna própria e acompanha a rolagem */
+.det.em-pe { --larg-video: min(440px, (100dvh - 148px) * var(--prop)); grid-template: "video dentro painel" auto / var(--larg-video) minmax(0, 1fr) 340px; }
+.det.em-pe .det-video { position: sticky; top: 72px; }
+@media (max-width: 1180px) {
+  .det.em-pe { grid-template: "video painel" auto "dentro dentro" auto / var(--larg-video) minmax(0, 1fr); }
+  .det.em-pe .det-video { position: relative; top: 0; }
+}
+
+/* Ficha técnica do Codex */
+.pronta { color: var(--verde); }
+.bloco { padding: 16px 20px; border-radius: 12px; background: var(--painel); }
+.bloco .ficha { grid-template-columns: 112px minmax(0, 1fr); }
+.bloco .ficha + p { margin-top: 12px; }
+.dentro .pontos { display: block; }
+.dentro .pontos li { padding: 0; border: 0; }
+.dentro .pontos li + li { margin-top: 4px; }
+.intencao { padding: 10px 14px; border-radius: 12px; background: var(--verde-fundo); overflow-wrap: anywhere; }
+.intencao strong { display: block; color: var(--verde); font-weight: 600; }
+p.falta { margin: 0; }
+
+@media (min-width: 901px) { .lateral:popover-open { box-shadow: none; } .lateral::backdrop { display: none; } }
+@media (max-width: 900px) {
+  .conteudo { margin-left: 0; }
+  .abrir-menu { display: inline-flex; }
+  .lateral { width: min(320px, 86vw); }
+  .lateral:not(:popover-open) { display: none; }
+  .lateral::backdrop { background: rgba(0,0,0,.66); }
+  .nav { min-height: 44px; }
+  .busca { flex-basis: calc(100% - 64px); order: 2; height: 48px; padding: 0 7px 0 18px; }
+  .pilula.abrir-menu { order: 1; width: 48px; height: 48px; }
+  .escolha { order: 3; }
+  .marcar { width: 44px; height: 44px; }
+  .barra { left: 50%; bottom: 12px; }
+  dialog { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
+  .det, .det.em-pe { grid-template: "video" "painel" "dentro" / minmax(0, 1fr); padding: 0 12px 24px; }
+  .det.em-pe .det-video { width: min(100%, (100dvh - 180px) * var(--prop)); justify-self: center; }
+  .det-topo { padding: 12px; }
+  .det-topo .pilula { width: 44px; min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .escolha { flex: 1 1 calc(50% - 4px); min-width: 0; }
+  .escolha select { max-width: none; }
+  .barra { width: calc(100% - 24px); gap: 4px; padding-left: 18px; }
+  .barra > span { margin-right: auto; }
+  .barra .pilula { padding: 0 14px; }
+}
+@media (max-width: 360px) {
+  .barra { font-size: 13px; padding-left: 14px; }
+  .barra > span { white-space: normal; line-height: 1.2; min-width: 0; }
+  .barra .pilula { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<link rel="stylesheet" href="acesso.css">
+</head>
+<body class="carregando">
+<section class="porta" id="porta" aria-labelledby="portaTitulo">
+  <p class="marca">Codex</p>
+  <div class="porta-meio">
+    <h1 id="portaTitulo">Referências de edição e motion, <em>desmontadas quadro a quadro.</em></h1>
+    <p class="porta-texto">Um banco de vídeos de referência com a análise de cada um: gancho, ritmo dos cortes, transições, som, tipografia e o prompt para replicar a edição. O acesso é liberado por convite.</p>
+    <div class="porta-acao" id="portaAcao">
+      <button type="button" class="pilula verde" id="entrar">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 7.4v3.4h4.7A4.9 4.900 0 1 1 9 4.100c1.200 0 2.300.4 3.100 1.200l2.400-2.400A8.200 8.200 0 1 0 17.200 9c0-.5-.1-1.100-.2-1.600z"/></svg>
+        Entrar com Google
+      </button>
+      <button type="button" class="pilula" id="sairPorta" hidden>Sair</button>
+      <p class="porta-aviso" id="portaAviso" role="status" hidden></p>
+    </div>
+  </div>
+  <div class="porta-numeros">
+    <span><b>440</b>referências</span>
+    <span><b>178</b>analisadas com prompt</span>
+    <span><b>3</b>fontes: CapCut, Instagram e Pinterest</span>
+  </div>
+</section>
+
+
+<a class="pilula verde pular" href="#grade">Ir para as referências</a>
+<svg hidden>
+  <symbol id="i-todos" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol>
+  <symbol id="i-marcar" viewBox="0 0 24 24"><path d="M6 4.5A1.5 1.5 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21l-6-4.500L6 21z"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500" stroke-width="2.400"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-antes" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-depois" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+</svg>
+
+<aside class="lateral" id="menu" popover aria-label="Classificação das referências">
+  <p class="marca">Codex</p>
+  <div class="abas" role="tablist" aria-label="Frente" id="abas"></div>
+  <div class="rolagem">
+    <div class="grupo" id="navGeral"></div>
+    <div class="grupo" role="group" aria-labelledby="hMec"><h2 id="hMec">Mecânica de edição</h2><div id="navMecanica"></div></div>
+    <div class="grupo" role="group" aria-labelledby="hLin"><h2 id="hLin">Linguagem visual</h2><div id="navLinguagem"></div></div>
+    <div class="grupo" role="group" aria-labelledby="hTema" id="grupoTema"><h2 id="hTema">Temas</h2><div id="navTema"></div></div>
+  </div>
+  <div class="progresso"><span id="andamentoTexto"></span><progress id="andamento" aria-labelledby="andamentoTexto"></progress><small id="refinados"></small></div>
+  <div class="conta" id="conta" hidden>
+    <div class="conta-quem"><img id="contaFoto" alt="" referrerpolicy="no-referrer"><b id="contaNome"></b><small id="contaNivel"></small></div>
+    <div class="conta-botoes">
+      <button type="button" class="pilula" id="abrirUsuarios" hidden>Usuários</button>
+      <button type="button" class="pilula" id="sair">Sair</button>
+    </div>
+  </div>
+
+</aside>
+
+<div class="conteudo">
+  <div class="topo">
+    <button type="button" class="pilula redonda abrir-menu" popovertarget="menu" aria-label="Abrir classificação"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <form class="busca" role="search" id="formBusca">
+      <input id="busca" type="search" placeholder="Buscar por título, estilo, técnica ou autor" aria-label="Buscar por título, estilo, técnica ou autor" autocomplete="off" spellcheck="false">
+      <button aria-label="Buscar"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg></button>
+    </form>
+    <span class="escolha"><select id="intencao" aria-label="Intenção do cliente"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="material" aria-label="Formato de material"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="energia" aria-label="Energia visual"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="ritmo" aria-label="Ritmo dos cortes"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="orientacao" aria-label="Formato do vídeo"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="autor" aria-label="Autor"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="status" aria-label="Situação da análise"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="ordenar" aria-label="Ordenar referências"><option value="nota">Maior nota</option><option value="usos">Mais populares</option><option value="viral">Mais virais</option><option value="novos">Publicadas há menos tempo</option><option value="entrada">Últimas a entrar</option></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+  </div>
+  <main>
+    <div class="titulo"><h1 id="titulo"></h1><p id="resumo" role="status"></p><button type="button" class="texto-botao" id="limparFiltros" hidden>Limpar filtros</button></div>
+    <div class="grade" id="grade" tabindex="-1"></div>
+  </main>
+</div>
+
+<div class="barra" id="barra" role="region" aria-label="Seleção" hidden>
+  <span id="contagem" role="status"></span>
+  <button type="button" class="pilula" id="limpar">Limpar<span class="so-leitor"> seleção</span></button>
+  <button type="button" class="pilula verde" id="copiar">Copiar caminhos</button>
+</div>
+
+<dialog id="detalhe" aria-labelledby="detTitulo">
+  <div class="det-topo">
+    <button type="button" class="pilula redonda" id="fechar" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+    <span id="posicao"></span>
+    <button type="button" class="pilula redonda" id="anterior" aria-label="Referência anterior"><svg class="ico" aria-hidden="true"><use href="#i-antes"/></svg></button>
+    <button type="button" class="pilula redonda" id="proximo" aria-label="Próxima referência"><svg class="ico" aria-hidden="true"><use href="#i-depois"/></svg></button>
+  </div>
+  <div class="det" id="detCorpo"></div>
+</dialog>
+
+<script type="text/plain" id="codex-app">
+'use strict';
+const D = window.CODEX || { taxonomia: {}, itens: [] };
+const TAX = D.taxonomia;
+const CHAVE = 'codex-selecao', CHAVE_FRENTE = 'codex-frente';
+const SEM = '\u0000';   // valor interno para "a classificar" nos filtros
+
+const $ = id => document.getElementById(id);
+// Todo texto entra como nó de texto (append/textContent), nunca como HTML.
+const el = (t, p = {}, ...f) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(p)) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...f.filter(x => x != null && x !== false && x !== ''));
+  return e;
+};
+const icone = nome => {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+  s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + nome); s.append(u);
+  return s;
+};
+
+// Leitura tolerante: qualquer campo pode faltar ou vir nulo.
+const texto = v => v == null ? '' : String(v).trim();
+const lista = v => Array.isArray(v) ? v.filter(x => x != null && x !== '') : [];
+const linkWeb = v => /^https?:\/\//i.test(texto(v)) ? texto(v) : '';
+const url = p => p.split('/').map(encodeURIComponent).join('/');
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const plural = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
+const compacto = n => n.toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+const num = (n, casas = 1) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+const nomeDe = (grupo, v) => texto(TAX[grupo]?.[v] ?? v);
+const ordem = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base', numeric: true });
+const tempo = s => s < 60 ? num(s, 0) + ' s' : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+
+const itens = lista(D.itens).map(i => {
+  const a = i.analise || {}, ap = a.aplicacao || {}, m = i.medidas || {}, d = i.desempenho || {}, arq = i.arquivos || {};
+  const n = {
+    id: i.id, titulo: texto(a.titulo) || texto(i.titulo) || 'Sem título', autor: texto(i.autor), link: linkWeb(i.link), fonte: texto(i.fonte), frente: texto(i.frente),
+    tema: texto(i.tema), pasta: texto(i.pasta), hashtags: lista(i.hashtags).map(texto), publicado: texto(i.publicado), post: texto(i.formato_post),
+    arq, partes: lista(arq.partes), w: m.largura, h: m.altura, m, som: i.som_medido, tr: i.transicoes_medidas, d, nota: d.nota || null,
+    ritmo: texto(i.ritmo), status: texto(i.status), a, ficha: a.ficha_tecnica || {}, resumo: a.resumo || {}, serve: texto(ap.serve_para), rep: a.replicacao || {},
+    prompt: texto(i.prompt), refinado: !!i.prompt_refinado, entrou: texto(i.entrou_em), pop: d.usos || d.curtidas || 0,
+  };
+  const dois = x => [x?.principal, x?.secundaria].filter(Boolean);
+  const so = !n.w || !n.h ? '' : Math.abs(n.w / n.h - 1) < 0.05 ? 'Quadrado' : n.w > n.h ? 'Horizontal' : 'Vertical';
+  n.f = { mecanica: dois(a.mecanica_edicao), linguagem: dois(a.linguagem_visual), tema: [n.tema].filter(Boolean), autor: [n.autor].filter(Boolean),
+    intencao: lista(ap.intencao_cliente), material: lista(ap.formato_material), energia: [ap.energia_visual].filter(Boolean),
+    ritmo: [n.ritmo].filter(Boolean), orientacao: [so].filter(Boolean), status: [n.status] };
+  for (const k in n.f) if (!n.f[k].length) n.f[k] = [SEM];
+  const nomes = (g, vs) => vs.filter(v => v !== SEM).map(v => nomeDe(g, v));
+  n.indice = norm([n.titulo, n.autor, n.tema, n.resumo.estilo, n.resumo.padrao, n.serve, n.prompt, TAX.fontes?.[n.fonte]?.nome, n.id, ...n.hashtags,
+    ...nomes('mecanica_edicao', n.f.mecanica), ...nomes('linguagem_visual', n.f.linguagem), ...nomes('intencao_cliente', n.f.intencao), ...nomes('formato_material', n.f.material),
+    JSON.stringify(n.ficha)].filter(Boolean).join(' '));
+  return n;
+});
+const porId = new Map(itens.map(i => [i.id, i]));
+
+// A interface mora em interface/ e as mídias uma pasta acima.
+const raiz = location.protocol === 'file:'
+  ? decodeURIComponent(location.pathname).replace(/^\/(?=[A-Za-z]:)/, '').split('/').slice(0, -2).join('\\') : '';
+const caminho = i => (raiz ? raiz + '\\' : '') + i.pasta.replaceAll('/', '\\');
+// No site (sistema/publicar.py) a capa vai junto e o vídeo leve fica no Google Drive: o nome do vídeo é o ID do arquivo lá.
+const SITE = !!window.CODEX_SITE;
+// No site há níveis de acesso: o básico recebe só a grade (capa, título, classificação), sem vídeo, análise nem prompt.
+const BASICO = SITE && window.CODEX_NIVEL === 'basico';
+const arquivo = (i, nome) => SITE ? nome : '../' + url(i.pasta) + '/' + encodeURIComponent(nome);
+const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Estado ---------- */
+const VAZIO = { busca: '', mecanica: '', linguagem: '', tema: '', autor: '', intencao: '', material: '', energia: '', ritmo: '', orientacao: '', status: '', so: false };
+const CAMPOS = Object.keys(VAZIO).filter(k => k !== 'busca' && k !== 'so');
+const filtro = { ...VAZIO, frente: '' };
+try { const f = localStorage.getItem(CHAVE_FRENTE); if (TAX.frentes?.[f]) filtro.frente = f; } catch {}
+const daFrente = () => itens.filter(i => !filtro.frente || i.frente === filtro.frente);
+let sel = new Set(), visiveis = [], desfazer = null, relogio = 0;
+try { sel = new Set(JSON.parse(localStorage.getItem(CHAVE)).filter(id => porId.has(id))); } catch {}
+
+const passa = (i, menos) => (!filtro.frente || i.frente === filtro.frente) && (!filtro.so || sel.has(i.id))
+  && norm(filtro.busca).split(/\s+/).filter(Boolean).every(p => i.indice.includes(p))
+  && CAMPOS.every(k => k === menos || !filtro[k] || i.f[k].includes(filtro[k]));
+
+/* ---------- Mídia e cartões ---------- */
+function formato(i) {
+  if (!i.w || !i.h) return null;
+  const mdc = (a, b) => b ? mdc(b, a % b) : a, d = mdc(i.w, i.h), a = i.w / d, b = i.h / d;
+  const perto = [[9, 16], [16, 9], [1, 1], [4, 5], [4, 3], [3, 4]].find(([x, y]) => Math.abs(i.w / i.h - x / y) < 0.01);  // ex.: 720 × 1278
+  const nome = a <= 21 && b <= 21 ? `${a}:${b}` : perto ? perto.join(':') : i.w > i.h ? 'Horizontal' : 'Vertical';
+  return { nome, orientacao: i.w === i.h ? 'quadrado' : i.w > i.h ? 'horizontal' : 'vertical' };
+}
+function quadro(i, lado) {
+  const q = el('span', { className: 'quadro', 'aria-hidden': 'true' }), w = i.w || 16, h = i.h || 9, m = Math.max(w, h);
+  q.style.width = Math.round(w / m * lado) + 'px'; q.style.height = Math.round(h / m * lado) + 'px';
+  return q;
+}
+const semCapa = (i, msg) => el('span', { className: 'sem-capa' }, quadro(i, 48), msg);
+
+// Um só vídeo de prévia para a página inteira: entra no cartão sob o mouse e sai depois.
+const previa = el('video', { muted: true, loop: true, playsInline: true, preload: 'auto', tabIndex: -1, 'aria-hidden': 'true' });
+const linha = el('span', { className: 'linha-video' });
+let espera = 0, dono = null;
+previa.addEventListener('playing', () => previa.classList.add('pronto'));
+previa.addEventListener('timeupdate', () => { linha.style.transform = `scaleX(${previa.duration ? previa.currentTime / previa.duration : 0})`; });
+function tocar(i, midia) {
+  if (SITE || !i.arq.video || dono === midia) return;   // o Drive não entrega vídeo direto a outro site
+  parar();
+  dono = midia;
+  espera = setTimeout(() => {
+    previa.classList.remove('pronto'); linha.style.transform = 'scaleX(0)';
+    previa.src = arquivo(i, i.arq.video);
+    midia.querySelector('.selos').before(previa, linha);
+    previa.play().catch(() => {});
+  }, 120);
+}
+function parar() {
+  clearTimeout(espera); dono = null;
+  if (!previa.hasAttribute('src')) return;
+  previa.pause(); previa.remove(); linha.remove(); previa.removeAttribute('src'); previa.load();
+}
+previa.addEventListener('error', () => { if (previa.hasAttribute('src')) { previa.remove(); linha.remove(); } });
+
+const cartoes = new Map();
+function cartao(i) {
+  if (cartoes.has(i.id)) return cartoes.get(i.id).art;
+  const midia = el('div', { className: 'midia' });
+  if (i.arq.capa) {
+    const img = el('img', { loading: 'lazy', decoding: 'async', alt: '' });
+    img.addEventListener('error', () => img.replaceWith(semCapa(i, 'Sem capa')));
+    img.src = arquivo(i, i.arq.capa);
+    midia.append(img);
+  } else midia.append(semCapa(i, 'Sem capa'));
+  const f = formato(i), selos = el('div', { className: 'selos' });
+  if (f) selos.append(el('span', { className: 'selo', title: `${i.w} × ${i.h}` }, quadro(i, 14), el('span', { className: 'so-leitor' }, `Formato ${f.orientacao} `), f.nome));
+  if (i.m.duracao_s) selos.append(el('span', { className: 'selo' }, tempo(i.m.duracao_s)));
+  if (i.nota) selos.append(el('span', { className: 'selo nota', title: `Viralização ${i.nota.viral}/50 + produção ${i.nota.producao}/50` }, 'Nota ' + i.nota.total));
+  if (!i.arq.video && !i.arq.tem_video) selos.append(el('span', { className: 'selo' }, 'Imagem'));
+  midia.append(selos);
+
+  const abrir = el('button', { type: 'button', className: 'abrir' }, el('span', { className: 'so-leitor' }, 'Ver detalhes: ' + i.titulo));
+  const marcar = el('button', { type: 'button', className: 'marcar' }, icone('marcar'));
+  const situacao = i.status === 'analisada' ? el('span', { className: 'pronta' }, 'Analisada')
+    : i.status === 'revisar' ? el('span', { className: 'pendente' }, 'Revisar análise') : i.status === 'em-analise' ? el('span', { className: 'pendente' }, 'Em análise') : null;
+  const extra = [i.ritmo, i.d.usos ? compacto(i.d.usos) + ' usos' : i.d.curtidas ? compacto(i.d.curtidas) + ' curtidas' : ''].filter(Boolean).join(' · ');
+  const cp = i.prompt ? el('button', { type: 'button', className: 'pilula copiar-prompt', title: i.refinado ? 'Prompt refinado' : 'Prompt provisório, ainda não refinado' }, 'Copiar prompt') : null;
+  cp?.addEventListener('click', () => copiar(i.prompt, cp));
+  const art = el('article', { className: 'cartao' }, abrir, midia, marcar,
+    el('div', { className: 'legenda' }, el('h2', { title: i.titulo }, i.titulo),
+      el('p', {}, el('span', {}, i.autor || 'Autor não informado'), situacao, extra && el('span', {}, extra)), cp));
+  art.addEventListener('pointerenter', e => e.pointerType === 'mouse' && tocar(i, midia));
+  art.addEventListener('pointerleave', parar);
+  abrir.addEventListener('focus', () => !poucoMovimento.matches && abrir.matches(':focus-visible') && tocar(i, midia));
+  abrir.addEventListener('blur', () => !art.matches(':hover') && parar());
+  abrir.addEventListener('click', () => mostrar(i));
+  marcar.addEventListener('click', () => alternar(i));
+  cartoes.set(i.id, { art, abrir, marcar, i });
+  pintar(i);
+  return art;
+}
+function pintar(i) {
+  const c = cartoes.get(i.id), on = sel.has(i.id);
+  if (!c) return;
+  c.art.classList.toggle('marcado', on);
+  c.marcar.setAttribute('aria-pressed', on);
+  c.marcar.setAttribute('aria-label', 'Selecionar ' + i.titulo);
+  c.marcar.title = on ? 'Tirar da seleção' : 'Selecionar';
+  c.marcar.replaceChildren(icone(on ? 'certo' : 'marcar'));
+}
+
+/* ---------- Seleção ---------- */
+function alternar(i) {
+  sel.has(i.id) ? sel.delete(i.id) : sel.add(i.id);
+  desfazer = null;
+  salvar(); pintar(i);
+  const pos = visiveis.indexOf(i);
+  desenhar();
+  // Se o item saiu da lista, o foco segue para o vizinho em vez de se perder.
+  if (filtro.so && !$('detalhe').open && !sel.has(i.id)) (cartoes.get(visiveis[Math.min(pos, visiveis.length - 1)]?.id)?.marcar ?? $('busca')).focus();
+}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify([...sel])); } catch {} }
+function barra() {
+  const n = sel.size;
+  $('contagem').textContent = n ? plural(n, 'selecionada', 'selecionadas') : desfazer ? 'Seleção limpa' : '';
+  $('barra').hidden = !n && !desfazer;
+  $('copiar').hidden = !n;
+  $('limpar').replaceChildren(...(n ? ['Limpar', el('span', { className: 'so-leitor' }, ' seleção')] : ['Desfazer']));
+}
+$('limpar').addEventListener('click', () => {
+  clearTimeout(relogio);
+  if (sel.size) { desfazer = sel; sel = new Set(); relogio = setTimeout(() => { desfazer = null; barra(); }, 10000); }
+  else if (desfazer) { sel = desfazer; desfazer = null; }
+  salvar(); itens.forEach(pintar); desenhar();
+});
+async function copiar(t, botao) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(t); }
+  catch {
+    const a = el('textarea', { value: t });
+    ($('detalhe').open ? $('detalhe') : document.body).append(a); a.select(); ok = document.execCommand('copy'); a.remove(); botao.focus();
+  }
+  botao.dataset.rotulo ??= botao.textContent;
+  botao.textContent = ok ? 'Copiado' : 'Não foi possível copiar';
+  clearTimeout(botao.volta);
+  botao.volta = setTimeout(() => { botao.textContent = botao.dataset.rotulo; }, 1800);
+}
+$('copiar').addEventListener('click', () => copiar(itens.filter(i => sel.has(i.id)).map(caminho).join('\r\n'), $('copiar')));
+
+/* ---------- Filtros ---------- */
+const navs = [];
+function nav(destino, nome, ico, ativo, conta, acao, existe = () => true) {
+  const b = el('b'), s = el('button', { type: 'button', className: 'nav' }, ico && icone(ico), el('span', {}, nome), b);
+  s.addEventListener('click', () => { acao(); irAoTopo(); desenhar(); if ($('menu').matches(':popover-open')) $('menu').hidePopover(); });
+  $(destino).append(s);
+  navs.push(() => { s.hidden = !existe(); s.setAttribute('aria-pressed', ativo()); b.textContent = conta(); });
+}
+const irAoTopo = () => scrollTo(0, 0);
+nav('navGeral', 'Todas as referências', 'todos', () => !filtro.so && !filtro.mecanica && !filtro.linguagem && !filtro.tema, () => daFrente().length,
+  () => Object.assign(filtro, { so: false, mecanica: '', linguagem: '', tema: '' }));
+nav('navGeral', 'Selecionadas', 'marcar', () => filtro.so, () => daFrente().filter(i => sel.has(i.id)).length, () => { filtro.so = !filtro.so; });
+const temas = [...new Set(itens.map(i => i.tema).filter(Boolean))].sort(ordem);
+// Mecânica e linguagem aparecem sempre, mesmo zeradas: são a taxonomia fixa do Codex.
+for (const [k, destino, opcoes, fixo] of [['mecanica', 'navMecanica', Object.entries(TAX.mecanica_edicao || {}), true],
+  ['linguagem', 'navLinguagem', Object.entries(TAX.linguagem_visual || {}), true], ['tema', 'navTema', temas.map(t => [t, t]), false]])
+  for (const [v, nome] of [...opcoes, [SEM, fixo ? 'A classificar' : 'Sem tema']])
+    nav(destino, nome, '', () => filtro[k] === v, () => itens.filter(i => i.f[k].includes(v) && passa(i, k)).length,
+      () => { filtro[k] = filtro[k] === v ? '' : v; }, () => fixo && v !== SEM || daFrente().some(i => i.f[k].includes(v)));
+
+const FRENTES = [['', 'Todas'], ...Object.entries(TAX.frentes || {})];
+const abas = FRENTES.map(([o, nome]) => {
+  const b = el('button', { type: 'button', className: 'aba', role: 'tab' }, nome, el('b', {}, itens.filter(i => !o || i.frente === o).length));
+  b.addEventListener('click', () => trocarFrente(o));
+  b.addEventListener('keydown', e => {
+    const k = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+    if (!k) return;
+    e.preventDefault();
+    const todas = [...$('abas').children], prox = todas[(todas.indexOf(b) + k + todas.length) % todas.length];
+    prox.focus(); prox.click();
+  });
+  $('abas').append(b);
+  return [o, b];
+});
+function trocarFrente(o) {
+  if (filtro.frente === o) return;
+  Object.assign(filtro, VAZIO, { frente: o, busca: filtro.busca });
+  try { localStorage.setItem(CHAVE_FRENTE, o); } catch {}
+  irAoTopo(); desenhar();
+}
+
+// Cada seletor só aparece quando há pelo menos uma referência com aquele dado.
+const SELETORES = {
+  intencao: ['Todas as intenções', Object.entries(TAX.intencao_cliente || {})],
+  material: ['Todos os materiais', Object.entries(TAX.formato_material || {})],
+  energia: ['Toda energia', Object.entries(TAX.energia_visual || {}).map(([v, n]) => [v, 'Energia ' + n.toLowerCase()])],
+  ritmo: ['Todos os ritmos', [['Rápido', 'Ritmo rápido'], ['Médio', 'Ritmo médio'], ['Lento', 'Ritmo lento'], ['Sem cortes', 'Sem cortes']]],
+  orientacao: ['Todos os formatos', ['Vertical', 'Horizontal', 'Quadrado'].map(o => [o, o])],
+  autor: ['Todos os autores', [...new Set(itens.map(i => i.autor).filter(Boolean))].sort(ordem).map(a => [a, a])],
+  status: ['Toda situação', Object.entries(TAX.status || {})],
+};
+function seletores() {
+  for (const [k, [todos, opcoes]] of Object.entries(SELETORES)) {
+    const s = $(k), base = daFrente(), tem = new Set(base.flatMap(i => i.f[k])), ha = opcoes.filter(([v]) => tem.has(v));
+    const conta = v => base.filter(i => i.f[k].includes(v)).length;
+    s.replaceChildren(el('option', { value: '' }, todos), ...ha.map(([v, nome]) => el('option', { value: v }, k === 'autor' ? nome : `${nome} (${conta(v)})`)));
+    s.value = filtro[k]; s.parentElement.hidden = !ha.length; s.classList.toggle('ativo', !!filtro[k]);
+  }
+}
+for (const k of Object.keys(SELETORES)) $(k).addEventListener('change', () => { filtro[k] = $(k).value; irAoTopo(); desenhar(); });
+$('busca').addEventListener('input', () => { filtro.busca = $('busca').value; irAoTopo(); desenhar(); });
+$('ordenar').addEventListener('change', () => { irAoTopo(); desenhar(); });
+$('formBusca').addEventListener('submit', e => { e.preventDefault(); $('busca').value ? $('busca').blur() : $('busca').focus(); });
+function limparFiltros() {
+  Object.assign(filtro, VAZIO); $('busca').value = '';
+  irAoTopo(); desenhar(); $('busca').focus();
+}
+$('limparFiltros').addEventListener('click', limparFiltros);
+
+function desenhar() {
+  const chave = { nota: i => i.nota?.total ?? -1, usos: i => i.pop, viral: i => i.nota?.viral ?? -1, novos: i => Date.parse(i.publicado) || 0, entrada: i => Date.parse(i.entrou) || 0 }[$('ordenar').value];
+  visiveis = itens.filter(i => passa(i)).sort((a, b) => chave(b) - chave(a) || b.pop - a.pop);
+  const onde = [['mecanica', 'mecanica_edicao', 'Mecânica a classificar'], ['linguagem', 'linguagem_visual', 'Linguagem a classificar'], ['tema', '', 'Sem tema']]
+    .map(([k, g, vago]) => filtro[k] && (filtro[k] === SEM ? vago : g ? nomeDe(g, filtro[k]) : filtro[k])).filter(Boolean).join(', ');
+  const base = daFrente().length, geral = filtro.frente ? TAX.frentes[filtro.frente] : 'Todas as referências';
+  $('titulo').textContent = filtro.so ? 'Selecionadas' + (onde ? ': ' + onde : '') : onde || geral;
+  $('resumo').textContent = visiveis.length === base ? plural(base, 'referência', 'referências') : `${visiveis.length} de ${plural(base, 'referência', 'referências')}`;
+  for (const [o, b] of abas) { b.setAttribute('aria-selected', o === filtro.frente); b.tabIndex = o === filtro.frente ? 0 : -1; }
+  $('grupoTema').hidden = !daFrente().some(i => i.tema);
+  $('limparFiltros').hidden = !visiveis.length || !(filtro.so || filtro.busca.trim() || CAMPOS.some(k => filtro[k]));
+  seletores(); navs.forEach(f => f()); barra();
+
+  if (dono && !visiveis.some(i => cartoes.get(i.id)?.art.contains(dono))) parar();
+  const novos = visiveis.map(cartao);
+  // Só mexe na grade quando a lista muda: evita recarregar imagens e perder o foco.
+  if (!novos.length) {
+    const b = el('button', { type: 'button', className: 'pilula' }, filtro.so && !sel.size ? 'Ver todas as referências' : 'Limpar filtros');
+    b.addEventListener('click', limparFiltros);
+    const fonte = Object.keys(TAX.fontes || {}).find(f => TAX.fontes[f].frente === filtro.frente);
+    $('grade').replaceChildren(el('div', { className: 'vazio' }, el('p', {}, !window.CODEX ? 'O catálogo ainda não foi gerado. Abra "Atualizar Codex.bat" e recarregue a página.'
+      : !base ? `Ainda não há referências aqui. Coloque o material em referencias-brutas\\_entrada${fonte ? '\\' + fonte : ''} e abra "Atualizar Codex.bat".`
+      : filtro.so && !sel.size ? 'Nenhuma referência selecionada. Use o marcador no canto da capa para montar sua seleção.'
+      : 'Nenhuma referência com esses filtros. Mude a busca ou limpe os filtros.'), base ? b : null));
+  } else if (novos.length !== $('grade').children.length || novos.some((n, k) => n !== $('grade').children[k])) $('grade').replaceChildren(...novos);
+}
+
+/* ---------- Visão ampliada ---------- */
+const det = $('detalhe');
+let atual = null, mudo = true, fila = [];
+function mostrar(i) {
+  parar(); atual = i;
+  if (!det.open) fila = visiveis.slice();
+  const pos = fila.indexOf(i);
+  $('posicao').textContent = `${pos + 1} de ${fila.length}`;
+  $('anterior').disabled = pos < 1; $('proximo').disabled = pos >= fila.length - 1;
+  soltarVideo();
+  proporcao(i.w, i.h);
+  $('detCorpo').replaceChildren(telaVideo(i), painel(i), dentro(i));
+  if (!det.open) det.showModal();
+  det.scrollTop = 0;
+  if (!poucoMovimento.matches) det.querySelector('.det-video video')?.play().catch(() => {});
+}
+function soltarVideo() { det.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); }
+// A janela se organiza pela proporção real do conteúdo, para não sobrar faixa preta.
+function proporcao(w, h) {
+  const r = w && h ? w / h : 16 / 9;
+  $('detCorpo').style.setProperty('--prop', r.toFixed(4));
+  $('detCorpo').classList.toggle('em-pe', r < 1.2);
+}
+function telaVideo(i) {
+  const tela = el('div', { className: 'det-video' });
+  const semVideo = () => {
+    if (!i.arq.capa) return tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem'));
+    const img = el('img', { alt: 'Imagem de ' + i.titulo, src: arquivo(i, i.arq.capa) });
+    img.addEventListener('error', () => tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem')));
+    img.addEventListener('load', () => atual === i && proporcao(img.naturalWidth, img.naturalHeight));
+    tela.replaceChildren(img);
+  };
+  if (!i.arq.video) { semVideo(); return tela; }
+  // No site o vídeo toca pelo player do Google Drive, que é o único jeito que o Drive aceita.
+  if (SITE) {
+    tela.append(el('iframe', { src: `https://drive.google.com/file/d/${encodeURIComponent(i.arq.video)}/preview`, allow: 'autoplay; fullscreen', allowFullscreen: true, title: 'Vídeo de referência: ' + i.titulo }));
+    return tela;
+  }
+  const v = el('video', { controls: true, loop: true, playsInline: true, preload: 'metadata', muted: mudo, 'aria-label': 'Vídeo de referência: ' + i.titulo });
+  if (i.arq.capa) v.poster = arquivo(i, i.arq.capa);
+  v.addEventListener('volumechange', () => { mudo = v.muted; });
+  v.addEventListener('error', () => v.hasAttribute('src') && semVideo());
+  v.addEventListener('loadedmetadata', () => atual === i && v.videoWidth && proporcao(v.videoWidth, v.videoHeight));
+  v.src = arquivo(i, i.arq.video);
+  tela.append(v);
+  return tela;
+}
+
+const lerFicha = () => {
+  const dl = el('dl', { className: 'ficha' });
+  return [dl, (t, v) => v && dl.append(el('dt', {}, t), el('dd', {}, v))];
+};
+const AVISO = { provisoria: 'Análise provisória: textos ainda não conferidos com o vídeo pelo AntiGravity.', 'em-analise': 'O AntiGravity está analisando esta referência.',
+  revisar: 'A análise tem um problema. Abra "Atualizar Codex.bat" para ver qual.' };
+
+// Coluna esquerda: quadros, estrutura e os cinco blocos da ficha técnica.
+function dentro(i) {
+  if (BASICO) return el('div', { className: 'dentro' });
+  const f = i.ficha, fora = new Set(lista(i.a.nao_se_aplica));
+  const g = f.gancho_retencao || {}, r = f.ritmo_talking_head || {}, t = f.transicoes_composicao || {}, s = f.som || {}, m = f.motion_tipografia || {};
+  const pontos = (vs, junta) => lista(vs).length ? el('ul', { className: 'pontos' }, ...lista(vs).map(x => el('li', {}, junta(x)))) : null;
+  const quando = (a, b) => [texto(a), texto(b)].filter(Boolean).join(': ');
+  const comIntencao = (x, base) => base + (texto(x.intencao) ? ` (${texto(x.intencao)})` : '');
+  const bloco = (chave, nome, intencao, ...pares) => {
+    if (fora.has(chave)) return null;
+    const [dl, par] = lerFicha();
+    pares.forEach(p => par(...p));
+    return el('section', { className: 'bloco' }, el('h3', {}, nome), dl.children.length ? dl : null,
+      texto(intencao) ? el('p', { className: 'intencao' }, el('strong', {}, 'Intenção psicológica'), texto(intencao))
+        : el('p', { className: 'pendente' }, dl.children.length ? 'Falta a intenção psicológica.' : 'Ainda não analisado.'));
+  };
+  const estrutura = lista(i.a.estrutura);
+  return el('div', { className: 'dentro' }, ...[
+    i.arq.quadros && el('section', {}, el('h3', {}, 'Quadros do vídeo, em ordem'),
+      el('img', { className: 'quadros', src: arquivo(i, i.arq.quadros), alt: 'Doze quadros de ' + i.titulo + ', do início ao fim', loading: 'lazy' })),
+    i.partes.length && el('section', {}, el('h3', {}, `Outras partes do post (${i.partes.length})`),
+      el('div', { className: 'partes' }, ...i.partes.map((p, k) => p.endsWith('.mp4')
+        ? el('video', { controls: true, preload: 'metadata', playsInline: true, src: arquivo(i, p), 'aria-label': `Parte ${k + 2} do post` })
+        : el('img', { src: arquivo(i, p), alt: `Parte ${k + 2} do post`, loading: 'lazy' })))),
+    estrutura.length && el('section', { className: 'bloco' }, el('h3', {}, 'Estrutura'), (() => {
+      const [dl, par] = lerFicha();
+      estrutura.forEach((x, k) => par(x.de_s != null && x.ate_s != null ? `${num(x.de_s)} a ${num(x.ate_s)} s` : `Parte ${k + 1}`, texto(x.descricao)));
+      return dl;
+    })()),
+    bloco('gancho_retencao', 'Gancho e retenção', g.intencao_psicologica, ['Gancho', texto(g.descricao)], ['Vai até', g.gancho_ate_s != null && num(g.gancho_ate_s) + ' s'], ['O que segura', texto(g.como_segura_atencao)]),
+    bloco('ritmo_talking_head', 'Ritmo e talking head', r.intencao_psicologica, ['Talking head', r.tem_talking_head === true ? 'Sim' : r.tem_talking_head === false ? 'Não' : ''], ['Cadência', texto(r.descricao)], ['Legendas', texto(r.legendas)]),
+    bloco('transicoes_composicao', 'Transições e composição de cena', t.intencao_psicologica, ['Predominante', texto(t.predominante)], ['Transições', pontos(t.lista, x => comIntencao(x, quando(x.nome, x.quando)))],
+      ['Match cuts', pontos(t.match_cuts, x => comIntencao(x, quando(x.quando, x.descricao)))], ['Enquadramento', texto(t.enquadramento)], ['Layout', texto(t.layout)], ['Câmera', texto(t.movimento_camera)]),
+    bloco('som', 'Sound design e trilha', s.intencao_psicologica, ['Trilha', texto(s.trilha)], ['Efeitos', pontos(s.efeitos_sonoros, x => comIntencao(x, quando(x.quando, x.som)))], ['Voz', texto(s.voz)]),
+    bloco('motion_tipografia', 'Motion e tipografia', m.intencao_psicologica, ['Tipografia', texto(m.tipografia)], ['Animação', texto(m.animacao_texto)], ['Momentos', texto(m.momentos_texto)],
+      ['Textos', pontos(m.textos_na_tela, texto)], ['Cor', texto(m.cor)], ['Elementos', pontos(m.elementos_graficos, texto)], ['Efeitos', pontos(m.efeitos, texto)]),
+    (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && el('section', { className: 'bloco' }, el('h3', {}, 'Para replicar'), (() => {
+      const [dl, par] = lerFicha();
+      par('Material', texto(i.rep.material_necessario)); par('Ferramenta', texto(i.rep.ferramenta_provavel)); par('Atenção', texto(i.rep.pontos_criticos));
+      return dl;
+    })()),
+  ].filter(Boolean));
+}
+
+// Coluna direita: ações, prompt, classificação e medidas.
+function painel(i) {
+  const p = el('div', { className: 'painel' });
+  p.append(el('div', {}, el('h2', { id: 'detTitulo' }, i.titulo), el('p', { className: 'autor' }, i.autor ? 'De ' + i.autor : 'Autor não informado')));
+
+  const marcar = el('button', { type: 'button', className: 'pilula' });
+  const rotular = () => {
+    const on = sel.has(i.id);
+    marcar.className = 'pilula ' + (on ? 'larga' : 'verde');
+    marcar.replaceChildren(icone(on ? 'certo' : 'marcar'), on ? 'Tirar da seleção' : 'Selecionar referência');
+  };
+  marcar.addEventListener('click', () => { alternar(i); rotular(); });
+  rotular();
+  const copia = el('button', { type: 'button', className: 'pilula' }, 'Copiar caminho');
+  copia.addEventListener('click', () => copiar(caminho(i), copia));
+  const cpd = i.prompt ? el('button', { type: 'button', className: 'pilula verde' }, 'Copiar prompt') : null;
+  cpd?.addEventListener('click', () => copiar(i.prompt, cpd));
+  p.append(el('div', { className: 'acoes' }, cpd, marcar,
+    !SITE && el('a', { className: 'pilula', href: '../' + url(i.pasta) + '/', target: '_blank', rel: 'noreferrer' }, 'Abrir pasta'), !SITE && copia,
+    i.arq.audio && el('a', { className: 'pilula larga', href: arquivo(i, i.arq.audio), download: '' }, 'Baixar a trilha (áudio)'),
+    i.link && el('a', { className: 'pilula larga', href: i.link, target: '_blank', rel: 'noreferrer' }, 'Abrir no ' + texto(TAX.fontes?.[i.fonte]?.nome || 'site'))));
+
+  if (BASICO) p.append(el('p', { className: 'falta' }, el('strong', {}, 'Seu acesso é básico'), 'O vídeo, a análise e o prompt de replicação ficam no acesso completo. Peça a liberação a quem administra o Codex.'));
+  else if (AVISO[i.status]) p.append(el('p', { className: 'falta' }, AVISO[i.status]));
+  if (!BASICO) p.append(i.prompt ? el('details', { className: 'prompt' }, el('summary', {}, i.refinado ? 'Prompt de replicação' : 'Prompt provisório'), el('pre', {}, i.prompt))
+    : el('p', { className: 'autor' }, 'O prompt de replicação ainda não foi escrito.'));
+  const { estilo, padrao } = i.resumo;
+  if (estilo || padrao) p.append(el('section', { className: 'estilo' }, el('h3', {}, 'Estilo e padrão'),
+    el('p', {}, estilo && el('strong', {}, texto(estilo)), texto(padrao)), i.serve && el('p', {}, 'Serve para: ' + i.serve)));
+
+  const [cl, classe] = lerFicha(), falta = () => el('span', { className: 'pendente' }, 'A classificar');
+  const nomes = (g, k) => i.f[k][0] === SEM ? falta() : i.f[k].map(v => nomeDe(g, v)).join(' + ');
+  classe('Mecânica', nomes('mecanica_edicao', 'mecanica')); classe('Linguagem', nomes('linguagem_visual', 'linguagem')); classe('Intenção', nomes('intencao_cliente', 'intencao'));
+  classe('Material', nomes('formato_material', 'material')); classe('Energia', nomes('energia_visual', 'energia')); classe('Tema', i.tema);
+  p.append(el('section', {}, el('h3', {}, 'Classificação'), cl));
+
+  const [ficha, par] = lerFicha(), f = formato(i), m = i.m, nt = i.nota, tr = i.som?.trilha, tz = i.tr;
+  par('Resolução', i.w && `${i.w} × ${i.h}` + (f ? ` (${f.nome})` : '')); par('Duração', m.duracao_s && tempo(m.duracao_s)); par('Quadros', m.fps && num(m.fps, 2) + ' fps');
+  par('Ritmo', i.ritmo && i.ritmo + (m.cortes ? ` (${num(m.plano_medio_s)} s por plano)` : '')); par('Planos', m.planos && String(m.planos));
+  par('Andamento', m.ritmo_dos_cortes && { acelera: 'Os cortes aceleram', desacelera: 'Os cortes desaceleram', constante: 'Constante' }[m.ritmo_dos_cortes]);
+  par('Cortes', tz && m.cortes && [[tz.seco, 'seco', 's'], [tz.curta, 'curto', 's'], [tz.longa, 'longo', 's'], [tz.flash, 'com flash', ''], [tz.preto, 'pelo preto', '']].filter(([n]) => n).map(([n, t, s]) => `${n} ${t}${n > 1 ? s : ''}`).join(', '));
+  par('Trilha', tr && `${Math.round(tr.bpm)} BPM` + (tr.cortes_na_batida_pct != null ? `, ${tr.cortes_na_batida_pct}% dos cortes na batida` : ''));
+  par('Volume', i.som?.lufs != null && num(i.som.lufs) + ' LUFS'); par('Áudio', m.audio === false && 'Sem som');
+  par('Nota', nt && `${nt.total} de 100 (viralização ${nt.viral}/50 · produção ${nt.producao}/50)`);
+  par('Publicado', i.publicado && new Date(i.publicado + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }));
+  for (const [t, k] of [['Usos', 'usos'], ['Curtidas', 'curtidas'], ['Envios', 'envios'], ['Repostagens', 'reposts']]) par(t, i.d[k] && i.d[k].toLocaleString('pt-BR'));
+  if (ficha.children.length) p.append(el('section', {}, el('h3', {}, 'Medidas'), ficha));
+
+  if (i.hashtags.length) p.append(el('div', {}, el('h3', {}, 'Hashtags'), el('div', { className: 'etiquetas' }, ...i.hashtags.map(t => {
+    const b = el('button', { type: 'button', title: 'Buscar por ' + t }, t);
+    b.addEventListener('click', () => { det.close(); limparFiltros(); $('busca').value = filtro.busca = t; desenhar(); });
+    return b;
+  }))));
+  if (!SITE) p.append(el('p', { className: 'caminho' }, caminho(i)));
+  return p;
+}
+const andar = n => { const i = fila[fila.indexOf(atual) + n]; if (i) mostrar(i); };
+$('anterior').addEventListener('click', () => andar(-1));
+$('proximo').addEventListener('click', () => andar(1));
+$('fechar').addEventListener('click', () => det.close());
+det.addEventListener('click', e => { if (e.target === det) det.close(); });
+det.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'VIDEO') return;
+  if (e.key === 'ArrowLeft') andar(-1); else if (e.key === 'ArrowRight') andar(1);
+});
+det.addEventListener('close', () => {
+  if (det.open) return;  // reaberto antes de o aviso de fechamento chegar
+  soltarVideo(); $('detCorpo').replaceChildren();
+  const c = cartoes.get(atual?.id);
+  (c?.art.isConnected ? c.abrir : $('busca')).focus();
+});
+
+/* ---------- Início ---------- */
+const prontas = itens.filter(i => i.status === 'analisada').length;
+$('andamentoTexto').textContent = `${prontas} de ${itens.length} analisadas`;
+$('andamento').max = itens.length || 1; $('andamento').value = prontas;
+$('refinados').textContent = plural(itens.filter(i => i.refinado).length, 'prompt refinado', 'prompts refinados');
+desenhar();
+</script>
+<dialog id="usuarios" class="usuarios" aria-labelledby="usuariosTitulo">
+  <div class="usuarios-topo">
+    <h2 id="usuariosTitulo">Usuários</h2>
+    <button type="button" class="pilula redonda" id="fecharUsuarios" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+  </div>
+  <p id="usuariosResumo" role="status"></p>
+  <ul id="usuariosLista"></ul>
+</dialog>
+<script src="firebase-config.js"></script>
+<script type="module" src="acesso.js"></script>
+</body>
+</html>
