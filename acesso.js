@@ -284,13 +284,32 @@ async function blocoPix(a) {
       copiar.textContent = 'Copiado';
     });
     bloco.append(caixa, el('p', { textContent: 'Aponte a câmera do app do banco para o QR Code, ou copie o código.' }), texto);
-    const paguei = el('button', { type: 'button', className: 'pilula', textContent: a.avisou ? 'Aviso enviado' : 'Já paguei', disabled: !!a.avisou });
+    // Com o provedor ligado, o pagamento é confirmado sozinho: a tela confere a cobrança e abre o banco quando ela vira paga.
+    const automatico = !!PAGAMENTOS?.url;
+    const nota = el('p', { role: 'status', textContent: automatico ? 'Depois de pagar, o acesso abre sozinho em alguns segundos.'
+      : a.avisou ? 'Aviso enviado. Assim que o pagamento for confirmado, recarregue a página.' : 'Depois de pagar, toque em "Já paguei".' });
+    const conferir = async () => {
+      const atual = (await S.sv.minhasAssinaturas()).find(x => x.id === a.id);
+      if (!atual || estado(atual) !== 'paid') return false;
+      nota.textContent = 'Pagamento confirmado. Abrindo o banco…';
+      setTimeout(() => location.reload(), 1500);
+      return true;
+    };
+    const paguei = el('button', { type: 'button', className: 'pilula', textContent: !automatico && a.avisou ? 'Aviso enviado' : 'Já paguei', disabled: !automatico && !!a.avisou });
     paguei.addEventListener('click', async () => {
       paguei.disabled = true;
-      try { await S.sv.avisar(a.id); paguei.textContent = 'Aviso enviado'; nota.textContent = 'Avisamos o administrador. Assim que o pagamento for confirmado, recarregue a página.'; }
-      catch { paguei.disabled = false; }
+      try {
+        if (await conferir()) return;
+        if (automatico) { nota.textContent = 'O pagamento ainda não chegou. Pode levar até um minuto; esta tela confere sozinha.'; paguei.disabled = false; return; }
+        await S.sv.avisar(a.id); paguei.textContent = 'Aviso enviado'; nota.textContent = 'Avisamos o administrador. Assim que o pagamento for confirmado, recarregue a página.';
+      } catch { paguei.disabled = false; nota.textContent = 'Não foi possível conferir agora. Tente de novo em instantes.'; }
     });
-    const nota = el('p', { role: 'status', textContent: a.avisou ? 'Aviso enviado. Assim que o pagamento for confirmado, recarregue a página.' : 'Depois de pagar, toque em "Já paguei".' });
+    if (automatico) {
+      const vigia = setInterval(async () => {
+        if (!bloco.isConnected || !$('assinatura').open) return clearInterval(vigia);
+        try { if (await conferir()) clearInterval(vigia); } catch {}
+      }, 5000);
+    }
     bloco.append(el('div', { className: 'acoes' }, copiar, paguei), nota);
   }
   const cancelar = el('button', { type: 'button', className: 'texto-botao', textContent: 'Cancelar esta cobrança' });
