@@ -16,9 +16,10 @@
   --texto: #fff;
   --texto-2: #d9d9d9;
   --suave: #a8a8a8;
-  --verde: #87e64b;
-  --verde-claro: #9ff06a;
-  --verde-fundo: #1a4200;
+  --verde: #e50914;
+  --verde-claro: #f6323c;
+  --verde-fundo: #4d0a0e;
+  --verde-texto: #ff6b6b;
   --aviso: #ffb65c;
   --margem: clamp(16px, 2.4vw, 32px);
   --lateral: 248px;
@@ -50,7 +51,7 @@ h1, h2, .marca { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui
   transition: background-color .15s;
 }
 .pilula:hover { background: var(--veu-forte); }
-.pilula.verde { background: var(--verde); color: #191919; font-weight: 600; }
+.pilula.verde { background: var(--verde); color: #fff; font-weight: 600; }
 .pilula.verde:hover { background: var(--verde-claro); }
 .pilula.redonda { width: 40px; padding: 0; flex: none; }
 .pilula:disabled { opacity: .4; cursor: default; }
@@ -64,8 +65,8 @@ h1, h2, .marca { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui
 .aba { display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 6px; min-height: 36px; padding: 0 8px; border-radius: 8px; color: var(--texto-2); font-weight: 600; transition: background-color .15s; }
 .aba b { font-weight: 400; color: var(--suave); font-variant-numeric: tabular-nums; }
 .aba:hover { background: rgba(255,255,255,.05); }
-.aba[aria-selected=true] { background: var(--verde); color: #191919; }
-.aba[aria-selected=true] b { color: #191919; }
+.aba[aria-selected=true] { background: var(--verde); color: #fff; }
+.aba[aria-selected=true] b { color: #fff; }
 .marca { padding: 0 24px 20px; font-size: 20px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; }
 .rolagem { flex: 1; overflow-y: auto; padding: 4px 16px 24px; scrollbar-width: thin; }
 .grupo + .grupo { margin-top: 24px; }
@@ -97,7 +98,7 @@ progress::-moz-progress-bar { background: var(--verde); }
 .busca input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; font-size: 15px; }
 .busca input::placeholder { color: var(--suave); opacity: 1; }
 .busca input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); margin-right: 10px; cursor: pointer; }
-.busca button { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #191919; display: grid; place-items: center; }
+.busca button { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; }
 .busca button:hover { background: var(--verde-claro); }
 .escolha { position: relative; display: inline-flex; max-width: 100%; }
 .escolha select { appearance: none; min-height: 40px; width: 100%; max-width: 230px; padding: 0 38px 0 16px; border: 0; border-radius: 48px; background: var(--veu); cursor: pointer; text-overflow: ellipsis; }
@@ -111,7 +112,7 @@ progress::-moz-progress-bar { background: var(--verde); }
 .titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px var(--margem) 20px; min-height: 68px; }
 h1 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .titulo p { color: var(--suave); }
-.texto-botao { color: var(--verde); text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
+.texto-botao { color: var(--verde-texto); text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
 
 .grade:focus { outline: 0; }
 .grade { scroll-margin-top: 160px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px 16px; padding: 0 var(--margem); }
@@ -139,7 +140,7 @@ h1 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em
   background: rgba(0,0,0,.72); color: #fff; transition: background-color .15s;
 }
 .marcar:hover { background: #000; }
-.marcar[aria-pressed=true] { background: var(--verde); color: #191919; }
+.marcar[aria-pressed=true] { background: var(--verde); color: #fff; }
 .legenda { padding: 10px 2px 0; }
 .legenda h2 { font: 600 15px/1.35 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .legenda p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 2px; color: var(--suave); }
@@ -164,7 +165,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 .det-video video, .det-video img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .det-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .det-video .sem-capa { background: var(--painel); }
-.selo.nota { background: #1f7a4d; }
+.selo.nota { background: #b20710; }
 .det-video .selo { position: absolute; left: 12px; bottom: 12px; }
 .painel { grid-area: painel; background: var(--painel); border-radius: 16px; padding: 24px; display: grid; gap: 20px; }
 .painel h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
@@ -195,7 +196,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 .prompt summary { cursor: pointer; font-weight: 600; }
 .prompt pre { margin: 10px 0 0; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 "Cascadia Mono", Consolas, monospace; color: var(--texto-2); scrollbar-width: thin; }
 .cartao .copiar-prompt { position: relative; z-index: 2; margin-top: 6px; min-height: 32px; padding: 0 12px; font-size: 13px; }
-.estilo strong { display: block; font-size: 15px; font-weight: 600; color: var(--verde); }
+.estilo strong { display: block; font-size: 15px; font-weight: 600; color: var(--verde-texto); }
 .estilo p + p { margin-top: 8px; color: var(--texto-2); }
 .dentro ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px 20px; color: var(--texto-2); }
 .dentro li { overflow-wrap: anywhere; padding: 5px 0; border-bottom: 1px solid var(--veu); }
@@ -209,7 +210,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 }
 
 /* Ficha técnica do Codex */
-.pronta { color: var(--verde); }
+.pronta { color: var(--verde-texto); }
 .bloco { padding: 16px 20px; border-radius: 12px; background: var(--painel); }
 .bloco .ficha { grid-template-columns: 112px minmax(0, 1fr); }
 .bloco .ficha + p { margin-top: 12px; }
@@ -217,7 +218,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 .dentro .pontos li { padding: 0; border: 0; }
 .dentro .pontos li + li { margin-top: 4px; }
 .intencao { padding: 10px 14px; border-radius: 12px; background: var(--verde-fundo); overflow-wrap: anywhere; }
-.intencao strong { display: block; color: var(--verde); font-weight: 600; }
+.intencao strong { display: block; color: var(--verde-texto); font-weight: 600; }
 p.falta { margin: 0; }
 
 @media (min-width: 901px) { .lateral:popover-open { box-shadow: none; } .lateral::backdrop { display: none; } }
@@ -260,15 +261,19 @@ p.falta { margin: 0; }
   <p class="marca">Codex</p>
   <div class="porta-meio">
     <h1 id="portaTitulo">Referências de edição e motion, <em>desmontadas quadro a quadro.</em></h1>
-    <p class="porta-texto">Um banco de vídeos de referência com a análise de cada um: gancho, ritmo dos cortes, transições, som, tipografia e o prompt para replicar a edição. Quem entra vê uma demonstração; o banco inteiro é liberado a pedido.</p>
+    <p class="porta-texto">Para quem edita com IA: um banco de vídeos de referência já decupados, com a análise de cada um (gancho, ritmo dos cortes, transições, som, tipografia) e o prompt pronto para replicar a edição. Você assina o trabalho de análise e os prompts, que encurtam o seu processo de criação; os vídeos são só a referência estudada.</p>
     <div class="porta-acao" id="portaAcao">
       <button type="button" class="pilula verde" id="entrar">
         <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 7.4v3.4h4.7A4.9 4.900 0 1 1 9 4.100c1.200 0 2.300.4 3.100 1.200l2.400-2.400A8.200 8.200 0 1 0 17.200 9c0-.5-.1-1.100-.2-1.600z"/></svg>
         Entrar com Google
       </button>
+      <button type="button" class="pilula verde" id="assinarPorta" data-abre="assinatura" hidden>Assinar</button>
+      <button type="button" class="pilula" id="pedirPorta" hidden>Pedir acesso</button>
+      <button type="button" class="pilula" data-abre="manual">Como funciona</button>
       <button type="button" class="pilula" id="sairPorta" hidden>Sair</button>
       <p class="porta-aviso" id="portaAviso" role="status" hidden></p>
     </div>
+    <p class="porta-rodape" id="portaSugerir" hidden><button type="button" class="texto-botao" data-abre="sugestoes">Enviar dica ou sugestão</button></p>
   </div>
   <div class="porta-dentro" aria-labelledby="portaDentro">
     <h2 id="portaDentro">O que tem dentro</h2>
@@ -276,13 +281,24 @@ p.falta { margin: 0; }
       <li><b>Vídeo de referência</b>Cada peça em prévia leve, para assistir na hora e comparar com as outras.</li>
       <li><b>Análise em cinco blocos</b>Gancho e retenção, ritmo, transições e composição, som, motion e tipografia, com a intenção por trás de cada escolha.</li>
       <li><b>Medidas do vídeo</b>Duração, cortes, plano médio, batida da trilha e volume, medidos no arquivo.</li>
-      <li><b>Prompt de replicação</b>O passo a passo para refazer a edição, pronto para copiar.</li>
+      <li><b>Prompt de replicação</b>O passo a passo para refazer a edição, pronto para colar na sua IA.</li>
       <li><b>Busca e filtros</b>Por mecânica de edição, linguagem visual, tema, intenção do cliente, ritmo e formato.</li>
     </ul>
   </div>
+  <div class="porta-dentro porta-planos" aria-labelledby="portaPlanos">
+    <h2 id="portaPlanos">Planos mensais</h2>
+    <p class="porta-nota antes">O que você paga é a decupagem de cada referência e o prompt de replicação pronto, para chegar mais rápido à edição. Não vendemos os vídeos: eles são de seus autores e aparecem como referência, com crédito e link para a origem.</p>
+    <ul>
+      <li><b>Básico</b><span class="preco" id="precoBasico"></span>Metade do banco (221 referências), cada uma completa: vídeo, análise, medidas e prompt.
+        <button type="button" class="pilula verde" data-plano="basico" hidden>Assinar o Básico</button></li>
+      <li><b>Completo</b><span class="preco" id="precoCompleto"></span>O banco inteiro (440 referências) e tudo o que entrar depois.
+        <button type="button" class="pilula verde" data-plano="completo" hidden>Assinar o Completo</button></li>
+    </ul>
+    <p class="porta-nota" id="planosAviso"></p>
+  </div>
   <div class="porta-numeros">
     <span><b>440</b>referências</span>
-    <span><b>198</b>analisadas com prompt</span>
+    <span><b>238</b>analisadas com prompt</span>
     <span><b>3</b>fontes: CapCut, Instagram e Pinterest</span>
   </div>
 </section>
@@ -314,7 +330,10 @@ p.falta { margin: 0; }
   <div class="conta" id="conta" hidden>
     <div class="conta-quem"><img id="contaFoto" alt="" referrerpolicy="no-referrer"><b id="contaNome"></b><small id="contaNivel"></small></div>
     <div class="conta-botoes">
-      <button type="button" class="pilula" id="abrirUsuarios" hidden>Usuários</button>
+      <button type="button" class="pilula" data-abre="manual">Manual</button>
+      <button type="button" class="pilula" id="abrirSugestoes" data-abre="sugestoes">Sugestões</button>
+      <button type="button" class="pilula" id="abrirAssinatura" data-abre="assinatura" hidden>Assinatura</button>
+      <button type="button" class="pilula" id="abrirPainel" data-abre="painel" hidden>Painel</button>
       <button type="button" class="pilula" id="sair">Sair</button>
     </div>
   </div>
@@ -834,13 +853,98 @@ $('andamento').max = itens.length || 1; $('andamento').value = prontas;
 $('refinados').textContent = plural(itens.filter(i => i.refinado).length, 'prompt refinado', 'prompts refinados');
 desenhar();
 </script>
-<dialog id="usuarios" class="usuarios" aria-labelledby="usuariosTitulo">
-  <div class="usuarios-topo">
-    <h2 id="usuariosTitulo">Usuários</h2>
-    <button type="button" class="pilula redonda" id="fecharUsuarios" aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+<dialog id="manual" class="folha" aria-labelledby="manualTitulo">
+  <div class="folha-topo">
+    <h2 id="manualTitulo">Como o Codex funciona</h2>
+    <button type="button" class="pilula redonda" data-fecha aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
   </div>
-  <p id="usuariosResumo" role="status"></p>
-  <ul id="usuariosLista"></ul>
+  <div class="manual">
+    <p>O Codex é um banco de vídeos de referência já decupados. Você não precisa assistir quadro a quadro para entender por que uma edição funciona: a análise e o prompt já estão prontos.</p>
+    <p><b>O que a assinatura paga:</b> o trabalho de análise das referências e a entrega dos prompts, que agilizam o seu processo de criação. Os vídeos não são o produto: pertencem aos autores e ficam no banco como referência de estudo, com crédito e link para a publicação original.</p>
+    <h3>Passo a passo</h3>
+    <ol>
+      <li><b>Ache a referência.</b> Use a busca e os filtros (mecânica de edição, linguagem visual, intenção do cliente, ritmo, formato) para chegar ao estilo que o seu trabalho pede.</li>
+      <li><b>Leia a decupagem.</b> Cada referência analisada traz cinco blocos: gancho e retenção, ritmo, transições e composição, som, motion e tipografia. As medidas (duração, número de cortes, plano médio, batida) vêm do próprio arquivo.</li>
+      <li><b>Copie o prompt.</b> O prompt de replicação descreve a edição em ordem, com tempos, e serve para colar na IA que você usa no fluxo de edição.</li>
+      <li><b>Adapte ao seu material.</b> Troque o assunto, a marca e a duração no prompt; mantenha a estrutura, o ritmo e as transições, que são o que faz a referência funcionar.</li>
+    </ol>
+    <h3>O que cada acesso entrega</h3>
+    <table>
+      <thead><tr><th scope="col">Acesso</th><th scope="col">O que vê</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Visitante</th><td>A página de apresentação e este manual.</td></tr>
+        <tr><th scope="row">Básico</th><td>Metade do banco (221 referências), cada uma com vídeo, análise, medidas e prompt.</td></tr>
+        <tr><th scope="row">Completo</th><td>O banco inteiro (440 referências) e tudo o que entrar depois.</td></tr>
+        <tr><th scope="row">Testador</th><td>O banco inteiro, por convite, em troca de dicas, bugs e sugestões.</td></tr>
+      </tbody>
+    </table>
+    <h3>Perguntas rápidas</h3>
+    <dl>
+      <dt>Estou comprando os vídeos?</dt>
+      <dd>Não. A assinatura não dá direito de uso nem de download dos vídeos. Você paga pela análise e pelo prompt, e usa o vídeo só para ver a referência.</dd>
+      <dt>Toda referência tem análise e prompt?</dt>
+      <dd>Ainda não. Das 440, 238 estão analisadas com prompt; as outras aparecem como "a analisar" e são completadas aos poucos.</dd>
+      <dt>Como funciona a assinatura?</dt>
+      <dd>É mensal, paga por Pix. O acesso vale 30 dias a partir da confirmação do pagamento e não renova sozinho: perto do vencimento, você gera um novo Pix em "Assinatura".</dd>
+      <dt>Paguei e o acesso não abriu. E agora?</dt>
+      <dd>Toque em "Já paguei" na tela de assinatura e recarregue a página depois de alguns minutos. Se continuar, mande uma mensagem em "Sugestões".</dd>
+      <dt>O som foi analisado de ouvido?</dt>
+      <dd>Parte dele. Volume e batida são medidos; o que depende de ouvido vem marcado como pendente até ser conferido.</dd>
+    </dl>
+    <h3>Boas práticas</h3>
+    <ul>
+      <li>Compare duas ou três referências do mesmo estilo antes de escolher o prompt.</li>
+      <li>Confira os tempos do prompt no vídeo: as medidas são guia, o vídeo é a verdade.</li>
+      <li>Use os "Selecionados" para montar a prancha de um trabalho.</li>
+      <li>Achou erro numa análise? Avise em "Sugestões", dizendo qual referência.</li>
+    </ul>
+  </div>
+</dialog>
+
+<dialog id="sugestoes" class="folha estreita" aria-labelledby="sugestoesTitulo">
+  <div class="folha-topo">
+    <h2 id="sugestoesTitulo">Dicas e sugestões</h2>
+    <button type="button" class="pilula redonda" data-fecha aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+  </div>
+  <form id="sugestaoForm" class="campos">
+    <label>Tipo
+      <select name="tipo" required>
+        <option value="sugestao">Sugestão</option><option value="melhoria">Melhoria</option><option value="bug">Bug</option><option value="duvida">Dúvida</option>
+      </select></label>
+    <label>Prioridade (opcional)
+      <select name="prioridade">
+        <option value="">Sem prioridade</option><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta">Alta</option>
+      </select></label>
+    <label class="largo">Onde você estava
+      <input name="area" maxlength="200" autocomplete="off"></label>
+    <label class="largo">Descrição
+      <textarea name="descricao" rows="6" maxlength="2000" required placeholder="O que aconteceu, ou o que ficaria melhor?"></textarea></label>
+    <p class="largo" id="sugestaoAviso" role="status"></p>
+    <button type="submit" class="pilula verde largo">Enviar</button>
+  </form>
+</dialog>
+
+<dialog id="assinatura" class="folha estreita" aria-labelledby="assinaturaTitulo">
+  <div class="folha-topo">
+    <h2 id="assinaturaTitulo">Assinatura</h2>
+    <button type="button" class="pilula redonda" data-fecha aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+  </div>
+  <div id="assinaturaCorpo" class="assinatura"></div>
+</dialog>
+
+<dialog id="painel" class="folha" aria-labelledby="painelTitulo">
+  <div class="folha-topo">
+    <h2 id="painelTitulo">Painel do administrador</h2>
+    <button type="button" class="pilula redonda" data-fecha aria-label="Fechar"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
+  </div>
+  <div class="painel-abas" id="painelAbas">
+    <button type="button" class="pilula" data-aba="usuarios" aria-pressed="true">Usuários</button>
+    <button type="button" class="pilula" data-aba="pagamentos" aria-pressed="false">Pagamentos</button>
+    <button type="button" class="pilula" data-aba="sugestoes" aria-pressed="false">Sugestões</button>
+    <button type="button" class="pilula" data-aba="venda" aria-pressed="false">Venda e Pix</button>
+  </div>
+  <p id="painelResumo" class="folha-resumo" role="status"></p>
+  <div id="painelCorpo"></div>
 </dialog>
 <script src="firebase-config.js"></script>
 <script type="module" src="acesso.js"></script>
