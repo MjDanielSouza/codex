@@ -3,7 +3,7 @@
 // este arquivo só mostra o que o servidor entregou.
 
 const SDK = 'https://www.gstatic.com/firebasejs/12.0.0/';
-const NIVEIS = { visitante: 'Sem acesso', basico: 'Básico', completo: 'Completo', admin: 'Administrador' };
+const NIVEIS = { visitante: 'Bloqueado', basico: 'Básico (só a landing page)', completo: 'Completo', admin: 'Administrador' };
 const $ = id => document.getElementById(id);
 const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 // Só no computador de quem desenvolve: ?demo=basico|completo|admin lê os dados de _demo/, sem login.
@@ -40,8 +40,16 @@ function aviso(titulo, texto) {
   p.hidden = !titulo && !texto;
   p.replaceChildren(...(titulo ? [Object.assign(document.createElement('strong'), { textContent: titulo })] : []), texto || '');
 }
-function fechado({ titulo, texto, logado = false } = {}) {
+function fechado({ titulo, texto, logado = false, espera = null } = {}) {
   document.body.classList.remove('carregando', 'aberto');
+  // Quem entrou e espera liberação vê a mesma landing page, com o nome e a situação do pedido.
+  $('portaEspera').hidden = !espera;
+  if (espera) {
+    $('esperaNome').textContent = espera.nome ? espera.nome.split(' ')[0] : '';
+    $('esperaEmail').textContent = espera.email;
+    if (espera.foto) $('esperaFoto').src = espera.foto;
+    $('esperaFoto').hidden = !espera.foto;
+  }
   $('entrar').hidden = logado; $('sairPorta').hidden = !logado;
   aviso(titulo, texto);
 }
@@ -71,11 +79,8 @@ async function carregar(ler, nivel) {
     blocos(ler, 'basico', 'capas', meta.capas, meta.versao),
   ]);
   const itens = grade.flatMap(g => g.itens), capa = Object.assign({}, ...capas);
-  let detalhes = {};
-  if (nivel !== 'basico') {
-    const m = await ler('completo', 'meta');
-    detalhes = Object.assign({}, ...await blocos(ler, 'completo', 'detalhes', m.detalhes, m.versao));
-  }
+  const m = await ler('completo', 'meta');
+  const detalhes = Object.assign({}, ...await blocos(ler, 'completo', 'detalhes', m.detalhes, m.versao));
   for (const i of itens) {
     const d = detalhes[i.id] || {};
     const temVideo = i.tem_video; delete i.tem_video;
@@ -93,7 +98,7 @@ function abrir(dados, nivel, quem) {
   app.textContent = $('codex-app').textContent;
   document.body.append(app);
   $('contaNome').textContent = quem.nome || quem.email;
-  $('contaNivel').textContent = 'Acesso ' + NIVEIS[nivel].toLowerCase();
+  $('contaNivel').textContent = nivel === 'admin' ? 'Acesso de administrador' : 'Acesso completo';
   if (quem.foto) $('contaFoto').src = quem.foto; else $('contaFoto').hidden = true;
   $('conta').hidden = false;
   document.body.classList.remove('carregando');
@@ -108,7 +113,7 @@ function telaUsuarios(listar, mudar, euId) {
     $('usuariosResumo').textContent = 'Carregando…';
     const lista = (await listar()).sort((a, b) => (a.nivel === 'basico' ? 0 : 1) - (b.nivel === 'basico' ? 0 : 1) || (b.ultimo || 0) - (a.ultimo || 0));
     const espera = lista.filter(u => u.nivel === 'basico').length;
-    $('usuariosResumo').textContent = `${lista.length} ${lista.length === 1 ? 'pessoa entrou' : 'pessoas entraram'}` + (espera ? `, ${espera} no básico esperando liberação.` : '.');
+    $('usuariosResumo').textContent = `${lista.length} ${lista.length === 1 ? 'pessoa entrou' : 'pessoas entraram'}` + (espera ? `, ${espera} esperando liberação.` : '.');
     ul.replaceChildren(...lista.map(u => {
       const li = document.createElement('li'), quem = document.createElement('div'), nome = document.createElement('b'), dados = document.createElement('small'), sel = document.createElement('select');
       nome.textContent = u.nome || u.email;
@@ -138,6 +143,8 @@ function telaUsuarios(listar, mudar, euId) {
 async function modoDemo() {
   const ler = async (c, n) => (await fetch(`_demo/${c}/${n}.json`)).json();
   const quem = { nome: 'Demonstração', email: 'demo@exemplo.com' };
+  $('sairPorta').addEventListener('click', () => { location.search = ''; });
+  if (demo === 'basico') return fechado({ logado: true, espera: quem });
   abrir(await carregar(ler, demo), demo, quem);
   $('sair').addEventListener('click', () => { location.search = ''; });
   if (demo === 'admin') {
@@ -184,9 +191,13 @@ async function modoFirebase() {
       if (atual.exists()) await F.updateDoc(ref, perfil);
       else await F.setDoc(ref, { ...perfil, email: u.email, nivel: 'basico', criado_em: F.serverTimestamp() });
       const nivel = atual.exists() ? atual.data().nivel : 'basico';
-      if (!['basico', 'completo', 'admin'].includes(nivel)) {
+      if (nivel === 'basico') {
         await guarda.limpar();
-        return fechado({ titulo: 'Sua conta está sem acesso', texto: `${u.email} entrou, mas o acesso não está liberado. Fale com quem administra o Codex.`, logado: true });
+        return fechado({ logado: true, espera: { nome: u.displayName, email: u.email, foto: u.photoURL } });
+      }
+      if (!['completo', 'admin'].includes(nivel)) {
+        await guarda.limpar();
+        return fechado({ titulo: 'Sua conta está sem acesso', texto: `${u.email} entrou, mas o acesso foi bloqueado. Fale com quem administra o Codex.`, logado: true });
       }
       ocupado('Carregando as referências…');
       const dados = await carregar(ler, nivel);

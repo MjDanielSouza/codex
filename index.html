@@ -261,6 +261,13 @@ p.falta { margin: 0; }
   <div class="porta-meio">
     <h1 id="portaTitulo">Referências de edição e motion, <em>desmontadas quadro a quadro.</em></h1>
     <p class="porta-texto">Um banco de vídeos de referência com a análise de cada um: gancho, ritmo dos cortes, transições, som, tipografia e o prompt para replicar a edição. O acesso é liberado por convite.</p>
+    <div class="porta-espera" id="portaEspera" hidden>
+      <img id="esperaFoto" alt="" referrerpolicy="no-referrer">
+      <div>
+        <strong>Cadastro recebido<span id="esperaNome"></span></strong>
+        <p>Você entrou como <b id="esperaEmail"></b>. O conteúdo aparece aqui assim que o seu acesso for liberado; depois disso, é só recarregar a página.</p>
+      </div>
+    </div>
     <div class="porta-acao" id="portaAcao">
       <button type="button" class="pilula verde" id="entrar">
         <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 7.4v3.4h4.7A4.9 4.900 0 1 1 9 4.100c1.200 0 2.300.4 3.100 1.200l2.400-2.400A8.200 8.200 0 1 0 17.200 9c0-.5-.1-1.100-.2-1.600z"/></svg>
@@ -270,9 +277,19 @@ p.falta { margin: 0; }
       <p class="porta-aviso" id="portaAviso" role="status" hidden></p>
     </div>
   </div>
+  <div class="porta-dentro" aria-labelledby="portaDentro">
+    <h2 id="portaDentro">O que tem dentro</h2>
+    <ul>
+      <li><b>Vídeo de referência</b>Cada peça em prévia leve, para assistir na hora e comparar com as outras.</li>
+      <li><b>Análise em cinco blocos</b>Gancho e retenção, ritmo, transições e composição, som, motion e tipografia, com a intenção por trás de cada escolha.</li>
+      <li><b>Medidas do vídeo</b>Duração, cortes, plano médio, batida da trilha e volume, medidos no arquivo.</li>
+      <li><b>Prompt de replicação</b>O passo a passo para refazer a edição, pronto para copiar.</li>
+      <li><b>Busca e filtros</b>Por mecânica de edição, linguagem visual, tema, intenção do cliente, ritmo e formato.</li>
+    </ul>
+  </div>
   <div class="porta-numeros">
     <span><b>440</b>referências</span>
-    <span><b>188</b>analisadas com prompt</span>
+    <span><b>198</b>analisadas com prompt</span>
     <span><b>3</b>fontes: CapCut, Instagram e Pinterest</span>
   </div>
 </section>
@@ -412,8 +429,6 @@ const raiz = location.protocol === 'file:'
 const caminho = i => (raiz ? raiz + '\\' : '') + i.pasta.replaceAll('/', '\\');
 // No site (sistema/publicar.py) a capa vai junto e o vídeo leve fica no Google Drive: o nome do vídeo é o ID do arquivo lá.
 const SITE = !!window.CODEX_SITE;
-// No site há níveis de acesso: o básico recebe só a grade (capa, título, classificação), sem vídeo, análise nem prompt.
-const BASICO = SITE && window.CODEX_NIVEL === 'basico';
 const arquivo = (i, nome) => SITE ? nome : '../' + url(i.pasta) + '/' + encodeURIComponent(nome);
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -707,7 +722,6 @@ const AVISO = { provisoria: 'Análise provisória: textos ainda não conferidos 
 
 // Coluna esquerda: quadros, estrutura e os cinco blocos da ficha técnica.
 function dentro(i) {
-  if (BASICO) return el('div', { className: 'dentro' });
   const f = i.ficha, fora = new Set(lista(i.a.nao_se_aplica));
   const g = f.gancho_retencao || {}, r = f.ritmo_talking_head || {}, t = f.transicoes_composicao || {}, s = f.som || {}, m = f.motion_tipografia || {};
   const pontos = (vs, junta) => lista(vs).length ? el('ul', { className: 'pontos' }, ...lista(vs).map(x => el('li', {}, junta(x)))) : null;
@@ -771,9 +785,8 @@ function painel(i) {
     i.arq.audio && el('a', { className: 'pilula larga', href: arquivo(i, i.arq.audio), download: '' }, 'Baixar a trilha (áudio)'),
     i.link && el('a', { className: 'pilula larga', href: i.link, target: '_blank', rel: 'noreferrer' }, 'Abrir no ' + texto(TAX.fontes?.[i.fonte]?.nome || 'site'))));
 
-  if (BASICO) p.append(el('p', { className: 'falta' }, el('strong', {}, 'Seu acesso é básico'), 'O vídeo, a análise e o prompt de replicação ficam no acesso completo. Peça a liberação a quem administra o Codex.'));
-  else if (AVISO[i.status]) p.append(el('p', { className: 'falta' }, AVISO[i.status]));
-  if (!BASICO) p.append(i.prompt ? el('details', { className: 'prompt' }, el('summary', {}, i.refinado ? 'Prompt de replicação' : 'Prompt provisório'), el('pre', {}, i.prompt))
+  if (AVISO[i.status]) p.append(el('p', { className: 'falta' }, AVISO[i.status]));
+  p.append(i.prompt ? el('details', { className: 'prompt' }, el('summary', {}, i.refinado ? 'Prompt de replicação' : 'Prompt provisório'), el('pre', {}, i.prompt))
     : el('p', { className: 'autor' }, 'O prompt de replicação ainda não foi escrito.'));
   const { estilo, padrao } = i.resumo;
   if (estilo || padrao) p.append(el('section', { className: 'estilo' }, el('h3', {}, 'Estilo e padrão'),
