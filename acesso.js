@@ -388,7 +388,7 @@ const ABAS = {
     desenhar();
   },
   async venda() {
-    const [site, pix] = [await S.sv.config(), await S.sv.pix() || {}];
+    const site = await S.sv.config() || {}, pix = await S.sv.pix() || {};   // os dois documentos só existem depois do primeiro Salvar
     resumo('Com a venda desligada, a landing page não mostra preço nem botão de assinar; administrador e testadores continuam entrando.');
     const campo = (rotulo, props, classe = '') => el('label', { className: classe }, rotulo, el('input', props));
     const f = el('form', { className: 'campos' },
