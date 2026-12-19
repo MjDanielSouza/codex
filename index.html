@@ -167,6 +167,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 .det-video .sem-capa { background: var(--painel); }
 .selo.nota { background: #b20710; }
 .det-video .selo { position: absolute; left: 12px; bottom: 12px; }
+.det-video .ver-origem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .painel { grid-area: painel; background: var(--painel); border-radius: 16px; padding: 24px; display: grid; gap: 20px; }
 .painel h2 { font-size: 20px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .painel h3, .dentro h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
@@ -261,7 +262,7 @@ p.falta { margin: 0; }
   <p class="marca">Codex</p>
   <div class="porta-meio">
     <h1 id="portaTitulo">Referências de edição e motion, <em>desmontadas quadro a quadro.</em></h1>
-    <p class="porta-texto">Para quem edita com IA: um banco de vídeos de referência já decupados, com a análise de cada um (gancho, ritmo dos cortes, transições, som, tipografia) e o prompt pronto para replicar a edição. Você assina o trabalho de análise e os prompts, que encurtam o seu processo de criação; os vídeos são só a referência estudada.</p>
+    <p class="porta-texto">Para quem edita com IA: um banco de vídeos de referência já decupados, com a análise de cada um (gancho, ritmo dos cortes, transições, som, tipografia) e o prompt pronto para replicar a edição. Você assina o trabalho de análise e os prompts, que encurtam o seu processo de criação; o vídeo de cada referência é o post original do autor.</p>
     <div class="porta-acao" id="portaAcao">
       <button type="button" class="pilula verde" id="entrar">
         <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 7.4v3.4h4.7A4.9 4.900 0 1 1 9 4.100c1.200 0 2.300.4 3.100 1.200l2.400-2.400A8.200 8.200 0 1 0 17.200 9c0-.5-.1-1.100-.2-1.600z"/></svg>
@@ -278,7 +279,7 @@ p.falta { margin: 0; }
   <div class="porta-dentro" aria-labelledby="portaDentro">
     <h2 id="portaDentro">O que tem dentro</h2>
     <ul>
-      <li><b>Vídeo de referência</b>Cada peça em prévia leve, para assistir na hora e comparar com as outras.</li>
+      <li><b>Post original</b>O vídeo de cada referência é o post do próprio autor, incorporado quando a plataforma permite ou com link, sempre com crédito.</li>
       <li><b>Análise em cinco blocos</b>Gancho e retenção, ritmo, transições e composição, som, motion e tipografia, com a intenção por trás de cada escolha.</li>
       <li><b>Medidas do vídeo</b>Duração, cortes, plano médio, batida da trilha e volume, medidos no arquivo.</li>
       <li><b>Prompt de replicação</b>O passo a passo para refazer a edição, pronto para colar na sua IA.</li>
@@ -289,7 +290,7 @@ p.falta { margin: 0; }
     <h2 id="portaPlanos">Planos mensais</h2>
     <p class="porta-nota antes">O que você paga é a decupagem de cada referência e o prompt de replicação pronto, para chegar mais rápido à edição. Não vendemos os vídeos: eles são de seus autores e aparecem como referência, com crédito e link para a origem.</p>
     <ul>
-      <li><b>Básico</b><span class="preco" id="precoBasico"></span>Metade do banco (221 referências), cada uma completa: vídeo, análise, medidas e prompt.
+      <li><b>Básico</b><span class="preco" id="precoBasico"></span>Metade do banco (221 referências), cada uma completa: post original, análise, medidas e prompt.
         <button type="button" class="pilula verde" data-plano="basico" hidden>Assinar o Básico</button></li>
       <li><b>Completo</b><span class="preco" id="precoCompleto"></span>O banco inteiro (440 referências) e tudo o que entrar depois.
         <button type="button" class="pilula verde" data-plano="completo" hidden>Assinar o Completo</button></li>
@@ -298,7 +299,7 @@ p.falta { margin: 0; }
   </div>
   <div class="porta-numeros">
     <span><b>440</b>referências</span>
-    <span><b>238</b>analisadas com prompt</span>
+    <span><b>266</b>analisadas com prompt</span>
     <span><b>3</b>fontes: CapCut, Instagram e Pinterest</span>
   </div>
 </section>
@@ -322,6 +323,7 @@ p.falta { margin: 0; }
   <div class="abas" role="tablist" aria-label="Frente" id="abas"></div>
   <div class="rolagem">
     <div class="grupo" id="navGeral"></div>
+    <div class="grupo" role="group" aria-labelledby="hTipo"><h2 id="hTipo">Tipo de peça</h2><div id="navTipo"></div></div>
     <div class="grupo" role="group" aria-labelledby="hMec"><h2 id="hMec">Mecânica de edição</h2><div id="navMecanica"></div></div>
     <div class="grupo" role="group" aria-labelledby="hLin"><h2 id="hLin">Linguagem visual</h2><div id="navLinguagem"></div></div>
     <div class="grupo" role="group" aria-labelledby="hTema" id="grupoTema"><h2 id="hTema">Temas</h2><div id="navTema"></div></div>
@@ -347,11 +349,17 @@ p.falta { margin: 0; }
       <input id="busca" type="search" placeholder="Buscar por título, estilo, técnica ou autor" aria-label="Buscar por título, estilo, técnica ou autor" autocomplete="off" spellcheck="false">
       <button aria-label="Buscar"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg></button>
     </form>
+    <span class="escolha"><select id="genero" aria-label="Gênero de edição"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="tecnica" aria-label="Técnica"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="segmento" aria-label="Segmento"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="intencao" aria-label="Intenção do cliente"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="material" aria-label="Formato de material"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="energia" aria-label="Energia visual"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="ritmo" aria-label="Ritmo dos cortes"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="orientacao" aria-label="Formato do vídeo"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="rota" aria-label="Ferramenta para recriar"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="dificuldade" aria-label="Dificuldade"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    <span class="escolha"><select id="replica" aria-label="Estado da réplica"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="autor" aria-label="Autor"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="status" aria-label="Situação da análise"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="ordenar" aria-label="Ordenar referências"><option value="nota">Maior nota</option><option value="usos">Mais populares</option><option value="viral">Mais virais</option><option value="novos">Publicadas há menos tempo</option><option value="entrada">Últimas a entrar</option></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
@@ -412,6 +420,12 @@ const nomeDe = (grupo, v) => texto(TAX[grupo]?.[v] ?? v);
 const ordem = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base', numeric: true });
 const tempo = s => s < 60 ? num(s, 0) + ' s' : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
 
+// Estado do link do post original (catálogo: sistema/codex.py). Sem endereço de post vale como "sem-link".
+function origemDe(i) {
+  const o = i.origem || {}, s = o.substituto || {};
+  const estado = !linkWeb(i.link) || o.estado === 'sem-link' ? 'sem-link' : ['ok', 'quebrado'].includes(o.estado) ? o.estado : 'nao-confirmado';
+  return { estado, conferido: texto(o.conferido_em), substituto: { tipo: texto(s.tipo) || 'nenhum', ids: lista(s.ids).map(texto) } };
+}
 const itens = lista(D.itens).map(i => {
   const a = i.analise || {}, ap = a.aplicacao || {}, m = i.medidas || {}, d = i.desempenho || {}, arq = i.arquivos || {};
   const n = {
@@ -419,17 +433,22 @@ const itens = lista(D.itens).map(i => {
     tema: texto(i.tema), pasta: texto(i.pasta), hashtags: lista(i.hashtags).map(texto), publicado: texto(i.publicado), post: texto(i.formato_post),
     arq, partes: lista(arq.partes), w: m.largura, h: m.altura, m, som: i.som_medido, tr: i.transicoes_medidas, d, nota: d.nota || null,
     ritmo: texto(i.ritmo), status: texto(i.status), a, ficha: a.ficha_tecnica || {}, resumo: a.resumo || {}, serve: texto(ap.serve_para), rep: a.replicacao || {},
+    tipo: a.tipo_de_peca || {}, replica: i.replica || {}, origem: origemDe(i),
     prompt: texto(i.prompt), refinado: !!i.prompt_refinado, entrou: texto(i.entrou_em), pop: d.usos || d.curtidas || 0,
   };
   const dois = x => [x?.principal, x?.secundaria].filter(Boolean);
   const so = !n.w || !n.h ? '' : Math.abs(n.w / n.h - 1) < 0.05 ? 'Quadrado' : n.w > n.h ? 'Horizontal' : 'Vertical';
   n.f = { mecanica: dois(a.mecanica_edicao), linguagem: dois(a.linguagem_visual), tema: [n.tema].filter(Boolean), autor: [n.autor].filter(Boolean),
     intencao: lista(ap.intencao_cliente), material: lista(ap.formato_material), energia: [ap.energia_visual].filter(Boolean),
-    ritmo: [n.ritmo].filter(Boolean), orientacao: [so].filter(Boolean), status: [n.status] };
+    ritmo: [n.ritmo].filter(Boolean), orientacao: [so].filter(Boolean), status: [n.status],
+    tipo: [n.tipo.principal, ...lista(n.tipo.contem)].filter(Boolean), genero: [a.genero_edicao].filter(Boolean), tecnica: lista(a.tecnica), segmento: [a.segmento].filter(Boolean),
+    rota: [n.rep.rota_ferramenta].filter(Boolean), dificuldade: [n.rep.dificuldade].filter(Boolean),
+    replica: [n.replica.estado].filter(e => e && e !== 'nao-iniciada') };   // o seletor de réplica só aparece quando alguma já começou
   for (const k in n.f) if (!n.f[k].length) n.f[k] = [SEM];
   const nomes = (g, vs) => vs.filter(v => v !== SEM).map(v => nomeDe(g, v));
   n.indice = norm([n.titulo, n.autor, n.tema, n.resumo.estilo, n.resumo.padrao, n.serve, n.prompt, TAX.fontes?.[n.fonte]?.nome, n.id, ...n.hashtags,
     ...nomes('mecanica_edicao', n.f.mecanica), ...nomes('linguagem_visual', n.f.linguagem), ...nomes('intencao_cliente', n.f.intencao), ...nomes('formato_material', n.f.material),
+    ...nomes('tipo_de_peca', n.f.tipo), ...nomes('genero_edicao', n.f.genero), ...nomes('tecnica', n.f.tecnica), ...nomes('segmento', n.f.segmento), ...nomes('rota_ferramenta', n.f.rota),
     JSON.stringify(n.ficha)].filter(Boolean).join(' '));
   return n;
 });
@@ -445,7 +464,7 @@ const arquivo = (i, nome) => SITE ? nome : '../' + url(i.pasta) + '/' + encodeUR
 const poucoMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
 /* ---------- Estado ---------- */
-const VAZIO = { busca: '', mecanica: '', linguagem: '', tema: '', autor: '', intencao: '', material: '', energia: '', ritmo: '', orientacao: '', status: '', so: false };
+const VAZIO = { busca: '', tipo: '', mecanica: '', linguagem: '', tema: '', autor: '', genero: '', tecnica: '', segmento: '', rota: '', dificuldade: '', replica: '', intencao: '', material: '', energia: '', ritmo: '', orientacao: '', status: '', so: false };
 const CAMPOS = Object.keys(VAZIO).filter(k => k !== 'busca' && k !== 'so');
 const filtro = { ...VAZIO, frente: '' };
 try { const f = localStorage.getItem(CHAVE_FRENTE); if (TAX.frentes?.[f]) filtro.frente = f; } catch {}
@@ -590,12 +609,12 @@ function nav(destino, nome, ico, ativo, conta, acao, existe = () => true) {
   navs.push(() => { s.hidden = !existe(); s.setAttribute('aria-pressed', ativo()); b.textContent = conta(); });
 }
 const irAoTopo = () => scrollTo(0, 0);
-nav('navGeral', 'Todas as referências', 'todos', () => !filtro.so && !filtro.mecanica && !filtro.linguagem && !filtro.tema, () => daFrente().length,
-  () => Object.assign(filtro, { so: false, mecanica: '', linguagem: '', tema: '' }));
+nav('navGeral', 'Todas as referências', 'todos', () => !filtro.so && !filtro.tipo && !filtro.mecanica && !filtro.linguagem && !filtro.tema, () => daFrente().length,
+  () => Object.assign(filtro, { so: false, tipo: '', mecanica: '', linguagem: '', tema: '' }));
 nav('navGeral', 'Selecionadas', 'marcar', () => filtro.so, () => daFrente().filter(i => sel.has(i.id)).length, () => { filtro.so = !filtro.so; });
 const temas = [...new Set(itens.map(i => i.tema).filter(Boolean))].sort(ordem);
 // Mecânica e linguagem aparecem sempre, mesmo zeradas: são a taxonomia fixa do Codex.
-for (const [k, destino, opcoes, fixo] of [['mecanica', 'navMecanica', Object.entries(TAX.mecanica_edicao || {}), true],
+for (const [k, destino, opcoes, fixo] of [['tipo', 'navTipo', Object.entries(TAX.tipo_de_peca || {}), true], ['mecanica', 'navMecanica', Object.entries(TAX.mecanica_edicao || {}), true],
   ['linguagem', 'navLinguagem', Object.entries(TAX.linguagem_visual || {}), true], ['tema', 'navTema', temas.map(t => [t, t]), false]])
   for (const [v, nome] of [...opcoes, [SEM, fixo ? 'A classificar' : 'Sem tema']])
     nav(destino, nome, '', () => filtro[k] === v, () => itens.filter(i => i.f[k].includes(v) && passa(i, k)).length,
@@ -624,11 +643,17 @@ function trocarFrente(o) {
 
 // Cada seletor só aparece quando há pelo menos uma referência com aquele dado.
 const SELETORES = {
+  genero: ['Todos os gêneros', Object.entries(TAX.genero_edicao || {})],
+  tecnica: ['Todas as técnicas', Object.entries(TAX.tecnica || {})],
+  segmento: ['Todos os segmentos', Object.entries(TAX.segmento || {})],
   intencao: ['Todas as intenções', Object.entries(TAX.intencao_cliente || {})],
   material: ['Todos os materiais', Object.entries(TAX.formato_material || {})],
   energia: ['Toda energia', Object.entries(TAX.energia_visual || {}).map(([v, n]) => [v, 'Energia ' + n.toLowerCase()])],
   ritmo: ['Todos os ritmos', [['Rápido', 'Ritmo rápido'], ['Médio', 'Ritmo médio'], ['Lento', 'Ritmo lento'], ['Sem cortes', 'Sem cortes']]],
   orientacao: ['Todos os formatos', ['Vertical', 'Horizontal', 'Quadrado'].map(o => [o, o])],
+  rota: ['Toda ferramenta', Object.entries(TAX.rota_ferramenta || {})],
+  dificuldade: ['Toda dificuldade', Object.entries(TAX.dificuldade || {})],
+  replica: ['Toda réplica', Object.entries(TAX.estado_replica || {})],
   autor: ['Todos os autores', [...new Set(itens.map(i => i.autor).filter(Boolean))].sort(ordem).map(a => [a, a])],
   status: ['Toda situação', Object.entries(TAX.status || {})],
 };
@@ -653,7 +678,7 @@ $('limparFiltros').addEventListener('click', limparFiltros);
 function desenhar() {
   const chave = { nota: i => i.nota?.total ?? -1, usos: i => i.pop, viral: i => i.nota?.viral ?? -1, novos: i => Date.parse(i.publicado) || 0, entrada: i => Date.parse(i.entrou) || 0 }[$('ordenar').value];
   visiveis = itens.filter(i => passa(i)).sort((a, b) => chave(b) - chave(a) || b.pop - a.pop);
-  const onde = [['mecanica', 'mecanica_edicao', 'Mecânica a classificar'], ['linguagem', 'linguagem_visual', 'Linguagem a classificar'], ['tema', '', 'Sem tema']]
+  const onde = [['tipo', 'tipo_de_peca', 'Tipo de peça a classificar'], ['mecanica', 'mecanica_edicao', 'Mecânica a classificar'], ['linguagem', 'linguagem_visual', 'Linguagem a classificar'], ['tema', '', 'Sem tema']]
     .map(([k, g, vago]) => filtro[k] && (filtro[k] === SEM ? vago : g ? nomeDe(g, filtro[k]) : filtro[k])).filter(Boolean).join(', ');
   const base = daFrente().length, geral = filtro.frente ? TAX.frentes[filtro.frente] : 'Todas as referências';
   $('titulo').textContent = filtro.so ? 'Selecionadas' + (onde ? ': ' + onde : '') : onde || geral;
@@ -700,21 +725,39 @@ function proporcao(w, h) {
   $('detCorpo').style.setProperty('--prop', r.toFixed(4));
   $('detCorpo').classList.toggle('em-pe', r < 1.2);
 }
+// No site não há vídeo hospedado: cada referência mostra o post original do autor, incorporado quando a plataforma deixa.
+// Os embutidos do Instagram e do Pinterest trazem cabeçalho e rodapé próprios, então a janela ganha uma faixa a mais além da mídia.
+const EMBUTIDO = {
+  instagram: { re: /instagram\.com\/(?:[\w.]+\/)?(reel|reels|p)\/([\w-]+)/, url: m => `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/`, extra: 0.6 },
+  pinterest: { re: /pinterest\.[\w.]+\/pin\/(\d+)/, url: m => `https://assets.pinterest.com/ext/embed.html?id=${m[1]}`, extra: 0.4 },
+};
+function embutido(i) {
+  const e = EMBUTIDO[i.fonte], m = e && i.link.match(e.re);
+  return m ? { src: e.url(m), extra: e.extra } : null;
+}
+const nomeFonte = i => texto(TAX.fontes?.[i.fonte]?.nome || 'site');
 function telaVideo(i) {
   const tela = el('div', { className: 'det-video' });
-  const semVideo = () => {
-    if (!i.arq.capa) return tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem'));
+  const semVideo = (...extras) => {
+    if (!i.arq.capa) return tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem'), ...extras);
     const img = el('img', { alt: 'Imagem de ' + i.titulo, src: arquivo(i, i.arq.capa) });
-    img.addEventListener('error', () => tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem')));
+    img.addEventListener('error', () => tela.replaceChildren(semCapa(i, 'Sem vídeo nem imagem'), ...extras));
     img.addEventListener('load', () => atual === i && proporcao(img.naturalWidth, img.naturalHeight));
-    tela.replaceChildren(img);
+    tela.replaceChildren(img, ...extras);
   };
-  if (!i.arq.video) { semVideo(); return tela; }
-  // No site o vídeo toca pelo player do Google Drive, que é o único jeito que o Drive aceita.
   if (SITE) {
-    tela.append(el('iframe', { src: `https://drive.google.com/file/d/${encodeURIComponent(i.arq.video)}/preview`, allow: 'autoplay; fullscreen', allowFullscreen: true, title: 'Vídeo de referência: ' + i.titulo }));
+    const o = i.origem, vivo = o.estado === 'ok' || o.estado === 'nao-confirmado', emb = vivo && embutido(i);
+    if (emb) {
+      proporcao(1 / (1 / (i.w && i.h ? i.w / i.h : 9 / 16) + emb.extra), 1);
+      tela.append(el('iframe', { src: emb.src, loading: 'lazy', allow: 'autoplay; fullscreen; encrypted-media', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', title: `Post original de ${i.autor || 'autor não informado'}: ${i.titulo}` }));
+    } else if (vivo) {
+      semVideo(el('a', { className: 'pilula verde ver-origem', href: i.link, target: '_blank', rel: 'noreferrer' }, 'Ver no ' + nomeFonte(i)));   // CapCut não tem incorporação
+    } else {
+      semVideo(el('span', { className: 'selo' }, o.estado === 'quebrado' ? 'Post original fora do ar' : 'Sem link do post original'));
+    }
     return tela;
   }
+  if (!i.arq.video) { semVideo(); return tela; }
   const v = el('video', { controls: true, loop: true, playsInline: true, preload: 'metadata', muted: mudo, 'aria-label': 'Vídeo de referência: ' + i.titulo });
   if (i.arq.capa) v.poster = arquivo(i, i.arq.capa);
   v.addEventListener('volumechange', () => { mudo = v.muted; });
@@ -769,7 +812,8 @@ function dentro(i) {
       ['Textos', pontos(m.textos_na_tela, texto)], ['Cor', texto(m.cor)], ['Elementos', pontos(m.elementos_graficos, texto)], ['Efeitos', pontos(m.efeitos, texto)]),
     (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && el('section', { className: 'bloco' }, el('h3', {}, 'Para replicar'), (() => {
       const [dl, par] = lerFicha();
-      par('Material', texto(i.rep.material_necessario)); par('Ferramenta', texto(i.rep.ferramenta_provavel)); par('Atenção', texto(i.rep.pontos_criticos));
+      par('Material', texto(i.rep.material_necessario)); par('Ferramenta', texto(i.rep.ferramenta_provavel)); par('Recriar com', i.rep.rota_ferramenta && nomeDe('rota_ferramenta', i.rep.rota_ferramenta));
+      par('Dificuldade', i.rep.dificuldade && nomeDe('dificuldade', i.rep.dificuldade)); par('Atenção', texto(i.rep.pontos_criticos));
       return dl;
     })()),
   ].filter(Boolean));
@@ -795,7 +839,18 @@ function painel(i) {
   p.append(el('div', { className: 'acoes' }, cpd, marcar,
     !SITE && el('a', { className: 'pilula', href: '../' + url(i.pasta) + '/', target: '_blank', rel: 'noreferrer' }, 'Abrir pasta'), !SITE && copia,
     i.arq.audio && el('a', { className: 'pilula larga', href: arquivo(i, i.arq.audio), download: '' }, 'Baixar a trilha (áudio)'),
-    i.link && el('a', { className: 'pilula larga', href: i.link, target: '_blank', rel: 'noreferrer' }, 'Abrir no ' + texto(TAX.fontes?.[i.fonte]?.nome || 'site'))));
+    i.link && i.origem.estado !== 'sem-link' && el('a', { className: 'pilula larga', href: i.link, target: '_blank', rel: 'noreferrer' }, 'Abrir no ' + nomeFonte(i)),
+    !SITE && i.origem.estado === 'quebrado' && el('p', { className: 'pendente larga' }, 'Post original fora do ar')));
+
+  // Sem post para mostrar no site: até três referências parecidas. Quando existirem réplicas próprias, entram aqui (substituto.tipo === 'replica').
+  const sub = i.origem.substituto, parecidas = sub.tipo === 'similar' ? sub.ids.map(id => porId.get(id)).filter(Boolean).slice(0, 3) : [];
+  if (SITE && parecidas.length && (i.origem.estado === 'quebrado' || i.origem.estado === 'sem-link')) {
+    p.append(el('div', {}, el('h3', {}, 'Referências parecidas'), el('div', { className: 'etiquetas' }, ...parecidas.map(x => {
+      const b = el('button', { type: 'button', title: x.titulo }, x.titulo);
+      b.addEventListener('click', () => mostrar(x));
+      return b;
+    }))));
+  }
 
   if (AVISO[i.status]) p.append(el('p', { className: 'falta' }, AVISO[i.status]));
   p.append(i.prompt ? el('details', { className: 'prompt' }, el('summary', {}, i.refinado ? 'Prompt de replicação' : 'Prompt provisório'), el('pre', {}, i.prompt))
@@ -806,6 +861,9 @@ function painel(i) {
 
   const [cl, classe] = lerFicha(), falta = () => el('span', { className: 'pendente' }, 'A classificar');
   const nomes = (g, k) => i.f[k][0] === SEM ? falta() : i.f[k].map(v => nomeDe(g, v)).join(' + ');
+  const partes = lista(i.tipo.contem).map(v => nomeDe('tipo_de_peca', v));
+  classe('Tipo de peça', i.tipo.principal ? nomeDe('tipo_de_peca', i.tipo.principal) + (partes.length ? ' (contém: ' + partes.join(', ').toLowerCase() + ')' : '') : falta());
+  classe('Gênero', nomes('genero_edicao', 'genero')); classe('Técnica', nomes('tecnica', 'tecnica')); classe('Segmento', nomes('segmento', 'segmento'));
   classe('Mecânica', nomes('mecanica_edicao', 'mecanica')); classe('Linguagem', nomes('linguagem_visual', 'linguagem')); classe('Intenção', nomes('intencao_cliente', 'intencao'));
   classe('Material', nomes('formato_material', 'material')); classe('Energia', nomes('energia_visual', 'energia')); classe('Tema', i.tema);
   p.append(el('section', {}, el('h3', {}, 'Classificação'), cl));
@@ -860,7 +918,7 @@ desenhar();
   </div>
   <div class="manual">
     <p>O Codex é um banco de vídeos de referência já decupados. Você não precisa assistir quadro a quadro para entender por que uma edição funciona: a análise e o prompt já estão prontos.</p>
-    <p><b>O que a assinatura paga:</b> o trabalho de análise das referências e a entrega dos prompts, que agilizam o seu processo de criação. Os vídeos não são o produto: pertencem aos autores e ficam no banco como referência de estudo, com crédito e link para a publicação original.</p>
+    <p><b>O que a assinatura paga:</b> o trabalho de análise das referências e a entrega dos prompts, que agilizam o seu processo de criação. Os vídeos não são o produto e o site não os hospeda: o vídeo de cada referência é o post original do autor, incorporado ou com link, com o devido crédito.</p>
     <h3>Passo a passo</h3>
     <ol>
       <li><b>Ache a referência.</b> Use a busca e os filtros (mecânica de edição, linguagem visual, intenção do cliente, ritmo, formato) para chegar ao estilo que o seu trabalho pede.</li>
@@ -873,7 +931,7 @@ desenhar();
       <thead><tr><th scope="col">Acesso</th><th scope="col">O que vê</th></tr></thead>
       <tbody>
         <tr><th scope="row">Visitante</th><td>A página de apresentação e este manual.</td></tr>
-        <tr><th scope="row">Básico</th><td>Metade do banco (221 referências), cada uma com vídeo, análise, medidas e prompt.</td></tr>
+        <tr><th scope="row">Básico</th><td>Metade do banco (221 referências), cada uma com post original, análise, medidas e prompt.</td></tr>
         <tr><th scope="row">Completo</th><td>O banco inteiro (440 referências) e tudo o que entrar depois.</td></tr>
         <tr><th scope="row">Testador</th><td>O banco inteiro, por convite, em troca de dicas, bugs e sugestões.</td></tr>
       </tbody>
@@ -881,9 +939,9 @@ desenhar();
     <h3>Perguntas rápidas</h3>
     <dl>
       <dt>Estou comprando os vídeos?</dt>
-      <dd>Não. A assinatura não dá direito de uso nem de download dos vídeos. Você paga pela análise e pelo prompt, e usa o vídeo só para ver a referência.</dd>
+      <dd>Não. A assinatura não dá direito de uso nem de download dos vídeos. Você paga pela análise e pelo prompt, e usa o post original do autor só para ver a referência.</dd>
       <dt>Toda referência tem análise e prompt?</dt>
-      <dd>Ainda não. Das 440, 238 estão analisadas com prompt; as outras aparecem como "a analisar" e são completadas aos poucos.</dd>
+      <dd>Ainda não. Das 440, 266 estão analisadas com prompt; as outras aparecem como "a analisar" e são completadas aos poucos.</dd>
       <dt>Como funciona a assinatura?</dt>
       <dd>É mensal, paga por Pix. O acesso vale 30 dias a partir da confirmação do pagamento e não renova sozinho: perto do vencimento, você gera um novo Pix em "Assinatura".</dd>
       <dt>Paguei e o acesso não abriu. E agora?</dt>
