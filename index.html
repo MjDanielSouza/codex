@@ -262,7 +262,7 @@ p.falta { margin: 0; }
   <p class="marca">Codex</p>
   <div class="porta-meio">
     <h1 id="portaTitulo">Referências de edição e motion, <em>desmontadas quadro a quadro.</em></h1>
-    <p class="porta-texto">Para quem edita com IA: um banco de vídeos de referência já decupados, com a análise de cada um (gancho, ritmo dos cortes, transições, som, tipografia) e o prompt pronto para replicar a edição. Você assina o trabalho de análise e os prompts, que encurtam o seu processo de criação; o vídeo de cada referência é o post original do autor.</p>
+    <p class="porta-texto">Para quem edita com IA: um banco de vídeos de referência já decupados, com a análise de cada um (gancho, ritmo dos cortes, transições, som, tipografia) e o prompt pronto para replicar a edição. Você assina o trabalho de análise e os prompts, que encurtam o seu processo de criação; o vídeo de cada referência toca na página só como material de estudo, com o crédito e o link do autor.</p>
     <div class="porta-acao" id="portaAcao">
       <button type="button" class="pilula verde" id="entrar">
         <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M9 7.4v3.4h4.7A4.9 4.900 0 1 1 9 4.100c1.200 0 2.300.4 3.100 1.200l2.400-2.400A8.200 8.200 0 1 0 17.200 9c0-.5-.1-1.100-.2-1.600z"/></svg>
@@ -290,17 +290,17 @@ p.falta { margin: 0; }
     <h2 id="portaPlanos">Planos mensais</h2>
     <p class="porta-nota antes">O que você paga é a decupagem de cada referência e o prompt de replicação pronto, para chegar mais rápido à edição. Não vendemos os vídeos: eles são de seus autores e aparecem como referência, com crédito e link para a origem.</p>
     <ul>
-      <li><b>Básico</b><span class="preco" id="precoBasico"></span>Metade do banco (221 referências), cada uma completa: post original, análise, medidas e prompt.
+      <li><b>Básico</b><span class="preco" id="precoBasico"></span>Metade do banco (254 referências), cada uma completa: vídeo de referência, análise, medidas e prompt.
         <button type="button" class="pilula verde" data-plano="basico" hidden>Assinar o Básico</button></li>
-      <li><b>Completo</b><span class="preco" id="precoCompleto"></span>O banco inteiro (440 referências) e tudo o que entrar depois.
+      <li><b>Completo</b><span class="preco" id="precoCompleto"></span>O banco inteiro (507 referências) e tudo o que entrar depois.
         <button type="button" class="pilula verde" data-plano="completo" hidden>Assinar o Completo</button></li>
     </ul>
     <p class="porta-nota" id="planosAviso"></p>
   </div>
   <div class="porta-numeros">
-    <span><b>440</b>referências</span>
-    <span><b>266</b>analisadas com prompt</span>
-    <span><b>3</b>fontes: CapCut, Instagram e Pinterest</span>
+    <span><b>507</b>referências</span>
+    <span><b>503</b>analisadas com prompt</span>
+    <span><b>4</b>fontes: CapCut, Instagram, Pinterest e YouTube</span>
   </div>
 </section>
 
@@ -725,15 +725,16 @@ function proporcao(w, h) {
   $('detCorpo').style.setProperty('--prop', r.toFixed(4));
   $('detCorpo').classList.toggle('em-pe', r < 1.2);
 }
-// No site não há vídeo hospedado: cada referência mostra o post original do autor, incorporado quando a plataforma deixa.
-// Os embutidos do Instagram e do Pinterest trazem cabeçalho e rodapé próprios, então a janela ganha uma faixa a mais além da mídia.
+// No site o vídeo toca na própria janela (prévia no Drive). Sem prévia, entra o post original do autor, incorporado quando a plataforma deixa;
+// o link do post segue como botão "Abrir no ..." nos detalhes. Os embutidos do Instagram e do Pinterest trazem cabeçalho e rodapé próprios, então a janela ganha uma faixa a mais além da mídia.
 const EMBUTIDO = {
   instagram: { re: /instagram\.com\/(?:[\w.]+\/)?(reel|reels|p)\/([\w-]+)/, url: m => `https://www.instagram.com/${m[1] === 'p' ? 'p' : 'reel'}/${m[2]}/embed/`, extra: 0.6 },
   pinterest: { re: /pinterest\.[\w.]+\/pin\/(\d+)/, url: m => `https://assets.pinterest.com/ext/embed.html?id=${m[1]}`, extra: 0.4 },
+  youtube: { re: /(?:[?&]v=|\/shorts\/|youtu\.be\/|\/embed\/)([\w-]{11})/, url: (m, link) => `https://www.youtube-nocookie.com/embed/${m[1]}` + ((link.match(/[?&]t=(\d+)/) || [])[1] ? `?start=${link.match(/[?&]t=(\d+)/)[1]}` : ''), extra: 0 },   // &t=60s no link: a referência é um trecho
 };
 function embutido(i) {
   const e = EMBUTIDO[i.fonte], m = e && i.link.match(e.re);
-  return m ? { src: e.url(m), extra: e.extra } : null;
+  return m ? { src: e.url(m, i.link), extra: e.extra } : null;
 }
 const nomeFonte = i => texto(TAX.fontes?.[i.fonte]?.nome || 'site');
 function telaVideo(i) {
@@ -747,7 +748,10 @@ function telaVideo(i) {
   };
   if (SITE) {
     const o = i.origem, vivo = o.estado === 'ok' || o.estado === 'nao-confirmado', emb = vivo && embutido(i);
-    if (emb) {
+    if (i.arq.video) {   // prévia no Drive: toca na própria janela, pelo player do Drive (o único jeito que o Drive aceita)
+      if (i.w && i.h) proporcao(i.w, i.h);
+      tela.append(el('iframe', { src: `https://drive.google.com/file/d/${encodeURIComponent(i.arq.video)}/preview`, allow: 'autoplay; fullscreen', allowFullscreen: true, title: 'Vídeo de referência: ' + i.titulo }));
+    } else if (emb) {
       proporcao(1 / (1 / (i.w && i.h ? i.w / i.h : 9 / 16) + emb.extra), 1);
       tela.append(el('iframe', { src: emb.src, loading: 'lazy', allow: 'autoplay; fullscreen; encrypted-media', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', title: `Post original de ${i.autor || 'autor não informado'}: ${i.titulo}` }));
     } else if (vivo) {
@@ -918,7 +922,7 @@ desenhar();
   </div>
   <div class="manual">
     <p>O Codex é um banco de vídeos de referência já decupados. Você não precisa assistir quadro a quadro para entender por que uma edição funciona: a análise e o prompt já estão prontos.</p>
-    <p><b>O que a assinatura paga:</b> o trabalho de análise das referências e a entrega dos prompts, que agilizam o seu processo de criação. Os vídeos não são o produto e o site não os hospeda: o vídeo de cada referência é o post original do autor, incorporado ou com link, com o devido crédito.</p>
+    <p><b>O que a assinatura paga:</b> o trabalho de análise das referências e a entrega dos prompts, que agilizam o seu processo de criação. Os vídeos não são o produto: cada referência toca na página só como material de estudo, com o crédito e o link do post original do autor.</p>
     <h3>Passo a passo</h3>
     <ol>
       <li><b>Ache a referência.</b> Use a busca e os filtros (mecânica de edição, linguagem visual, intenção do cliente, ritmo, formato) para chegar ao estilo que o seu trabalho pede.</li>
@@ -931,17 +935,17 @@ desenhar();
       <thead><tr><th scope="col">Acesso</th><th scope="col">O que vê</th></tr></thead>
       <tbody>
         <tr><th scope="row">Visitante</th><td>A página de apresentação e este manual.</td></tr>
-        <tr><th scope="row">Básico</th><td>Metade do banco (221 referências), cada uma com post original, análise, medidas e prompt.</td></tr>
-        <tr><th scope="row">Completo</th><td>O banco inteiro (440 referências) e tudo o que entrar depois.</td></tr>
+        <tr><th scope="row">Básico</th><td>Metade do banco (254 referências), cada uma com vídeo de referência, análise, medidas e prompt.</td></tr>
+        <tr><th scope="row">Completo</th><td>O banco inteiro (507 referências) e tudo o que entrar depois.</td></tr>
         <tr><th scope="row">Testador</th><td>O banco inteiro, por convite, em troca de dicas, bugs e sugestões.</td></tr>
       </tbody>
     </table>
     <h3>Perguntas rápidas</h3>
     <dl>
       <dt>Estou comprando os vídeos?</dt>
-      <dd>Não. A assinatura não dá direito de uso nem de download dos vídeos. Você paga pela análise e pelo prompt, e usa o post original do autor só para ver a referência.</dd>
+      <dd>Não. A assinatura não dá direito de uso nem de download dos vídeos. Você paga pela análise e pelo prompt, e o vídeo aparece na página só para você ver a referência.</dd>
       <dt>Toda referência tem análise e prompt?</dt>
-      <dd>Ainda não. Das 440, 266 estão analisadas com prompt; as outras aparecem como "a analisar" e são completadas aos poucos.</dd>
+      <dd>Ainda não. Das 507, 503 estão analisadas com prompt; as outras aparecem como "a analisar" e são completadas aos poucos.</dd>
       <dt>Como funciona a assinatura?</dt>
       <dd>É mensal, paga por Pix. O acesso vale 30 dias a partir da confirmação do pagamento e não renova sozinho: perto do vencimento, você gera um novo Pix em "Assinatura".</dd>
       <dt>Paguei e o acesso não abriu. E agora?</dt>
