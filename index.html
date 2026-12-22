@@ -100,6 +100,7 @@ progress::-moz-progress-bar { background: var(--verde); }
 .busca input::-webkit-search-cancel-button { filter: grayscale(1) brightness(1.6); margin-right: 10px; cursor: pointer; }
 .busca button { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; }
 .busca button:hover { background: var(--verde-claro); }
+.eixos { display: contents; }
 .escolha { position: relative; display: inline-flex; max-width: 100%; }
 .escolha select { appearance: none; min-height: 40px; width: 100%; max-width: 230px; padding: 0 38px 0 16px; border: 0; border-radius: 48px; background: var(--veu); cursor: pointer; text-overflow: ellipsis; }
 .escolha select:hover { background: var(--veu-forte); }
@@ -232,7 +233,9 @@ p.falta { margin: 0; }
   .nav { min-height: 44px; }
   .busca { flex-basis: calc(100% - 64px); order: 2; height: 48px; padding: 0 7px 0 18px; }
   .pilula.abrir-menu { order: 1; width: 48px; height: 48px; }
-  .escolha { order: 3; }
+  .eixos { display: flex; gap: 8px; order: 3; flex: 0 0 calc(100% + 2 * var(--margem)); margin: 0 calc(-1 * var(--margem)); padding: 0 var(--margem); overflow-x: auto; scrollbar-width: none; }
+  .escolha { flex: none; }
+  .eixos select { max-width: 180px; }
   .marcar { width: 44px; height: 44px; }
   .barra { left: 50%; bottom: 12px; }
   dialog { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
@@ -242,8 +245,6 @@ p.falta { margin: 0; }
   .det-topo .pilula { width: 44px; min-height: 44px; }
 }
 @media (max-width: 480px) {
-  .escolha { flex: 1 1 calc(50% - 4px); min-width: 0; }
-  .escolha select { max-width: none; }
   .barra { width: calc(100% - 24px); gap: 4px; padding-left: 18px; }
   .barra > span { margin-right: auto; }
   .barra .pilula { padding: 0 14px; }
@@ -349,6 +350,7 @@ p.falta { margin: 0; }
       <input id="busca" type="search" placeholder="Buscar por título, estilo, técnica ou autor" aria-label="Buscar por título, estilo, técnica ou autor" autocomplete="off" spellcheck="false">
       <button aria-label="Buscar"><svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg></button>
     </form>
+    <div class="eixos">
     <span class="escolha"><select id="genero" aria-label="Gênero de edição"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="tecnica" aria-label="Técnica"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="segmento" aria-label="Segmento"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
@@ -363,6 +365,7 @@ p.falta { margin: 0; }
     <span class="escolha"><select id="autor" aria-label="Autor"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="status" aria-label="Situação da análise"></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
     <span class="escolha"><select id="ordenar" aria-label="Ordenar referências"><option value="nota">Maior nota</option><option value="usos">Mais populares</option><option value="viral">Mais virais</option><option value="novos">Publicadas há menos tempo</option><option value="entrada">Últimas a entrar</option></select><svg class="ico" aria-hidden="true"><use href="#i-seta"/></svg></span>
+    </div>
   </div>
   <main>
     <div class="titulo"><h1 id="titulo"></h1><p id="resumo" role="status"></p><button type="button" class="texto-botao" id="limparFiltros" hidden>Limpar filtros</button></div>
