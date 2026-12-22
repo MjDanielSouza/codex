@@ -118,3 +118,9 @@ dialog.folha.estreita { width: min(520px, 100vw - 48px); }
   .lista .acoes { justify-content: flex-start; }
 }
 .porta-nota.antes { margin: -8px 0 20px; max-width: 72ch; color: var(--texto-2); line-height: 1.5; }
+@media (max-width: 480px) and (max-height: 700px) {
+  .porta-meio { display: flex; flex-direction: column; padding-top: 32px; }
+  .porta-acao { margin-top: 24px; }
+  .porta-texto { order: 1; margin-top: 24px; }
+  .porta-rodape { order: 2; }
+}

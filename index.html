@@ -191,7 +191,7 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 .falta a { color: var(--texto); text-underline-offset: 3px; justify-self: start; }
 .caminho { color: var(--suave); font-size: 13px; }
 .dentro { grid-area: dentro; min-width: 0; }
-.dentro > section + section { margin-top: 24px; }
+.dentro > * + * { margin-top: 24px; }
 .partes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
 .partes video, .partes img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: contain; border-radius: 8px; background: #000; }
 .dentro .quadros { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--painel); }
@@ -225,6 +225,12 @@ dialog::backdrop { background: rgba(0,0,0,.78); }
 p.falta { margin: 0; }
 
 @media (min-width: 901px) { .lateral:popover-open { box-shadow: none; } .lateral::backdrop { display: none; } }
+@media (max-width: 1200px) {
+  .eixos { display: flex; gap: 8px; order: 3; flex: 0 0 calc(100% + 2 * var(--margem)); margin: -5px calc(-1 * var(--margem)); padding: 5px 40px 5px var(--margem); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+  .escolha { flex: none; }
+  .escolha:has(select.ativo) { order: -1; }
+  .eixos select { max-width: 180px; }
+}
 @media (max-width: 900px) {
   .conteudo { margin-left: 0; }
   .abrir-menu { display: inline-flex; }
@@ -237,10 +243,6 @@ p.falta { margin: 0; }
   .busca button { width: 40px; height: 40px; }
   .prompt summary { padding: 10px 0; margin: -10px 0; }
   .pilula.abrir-menu { order: 1; width: 48px; height: 48px; }
-  .eixos { display: flex; gap: 8px; order: 3; flex: 0 0 calc(100% + 2 * var(--margem)); margin: -5px calc(-1 * var(--margem)); padding: 5px 40px 5px var(--margem); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
-  .escolha { flex: none; }
-  .escolha:has(select.ativo) { order: -1; }
-  .eixos select { max-width: 180px; }
   .marcar { width: 44px; height: 44px; }
   .cartao .copiar-prompt { min-height: 40px; padding: 0 16px; }
   .barra { left: 50%; bottom: 12px; }
@@ -248,6 +250,9 @@ p.falta { margin: 0; }
   .det, .det.em-pe { grid-template: "video" "painel" "dentro" / minmax(0, 1fr); padding: 0 12px 24px; }
   .det.em-pe .det-video { width: min(100%, max(100dvh - 330px, 60dvh) * var(--prop)); justify-self: center; }
   .det-topo { padding: 12px; }
+  .dentro > details + details { margin-top: 8px; }
+  .dentro summary { padding: 14px 0; margin: -14px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .dentro details[open] > summary { margin-bottom: -6px; }
   .det-topo .pilula { width: 44px; min-height: 44px; }
 }
 @media (max-width: 900px) and (max-height: 700px) {
@@ -624,6 +629,9 @@ function nav(destino, nome, ico, ativo, conta, acao, existe = () => true) {
 }
 const irAoTopo = () => scrollTo(0, 0);
 new ResizeObserver(([t]) => { document.documentElement.style.scrollPaddingTop = t.target.offsetHeight + 8 + 'px'; }).observe(document.querySelector('.topo'));
+// Mouse sem roda lateral: sobre a faixa de filtros, a roda comum anda de lado.
+const eixos = document.querySelector('.eixos');
+eixos.addEventListener('wheel', e => { if (e.deltaX || eixos.scrollWidth <= eixos.clientWidth) return; eixos.scrollLeft += e.deltaY; e.preventDefault(); }, { passive: false });
 let rolagem = 0;
 addEventListener('scroll', () => {
   if (Math.abs(scrollY - rolagem) < 8) return;   // ignora tremor do dedo
@@ -800,6 +808,10 @@ const lerFicha = () => {
 const AVISO = { provisoria: 'Análise provisória: textos ainda não conferidos com o vídeo pelo AntiGravity.', 'em-analise': 'O AntiGravity está analisando esta referência.',
   revisar: 'A análise tem um problema. Abra "Atualizar Codex.bat" para ver qual.' };
 
+// No celular os blocos da análise abrem no toque, senão a janela passa de dez telas; no computador ficam abertos como sempre.
+const estreito = matchMedia('(max-width: 900px)');
+const secao = (nome, ...filhos) => estreito.matches ? el('details', { className: 'bloco' }, el('summary', {}, nome), ...filhos)
+  : el('section', { className: 'bloco' }, el('h3', {}, nome), ...filhos);
 // Coluna esquerda: quadros, estrutura e os cinco blocos da ficha técnica.
 function dentro(i) {
   const f = i.ficha, fora = new Set(lista(i.a.nao_se_aplica));
@@ -811,7 +823,7 @@ function dentro(i) {
     if (fora.has(chave)) return null;
     const [dl, par] = lerFicha();
     pares.forEach(p => par(...p));
-    return el('section', { className: 'bloco' }, el('h3', {}, nome), dl.children.length ? dl : null,
+    return secao(nome, dl.children.length ? dl : null,
       texto(intencao) ? el('p', { className: 'intencao' }, el('strong', {}, 'Intenção psicológica'), texto(intencao))
         : el('p', { className: 'pendente' }, dl.children.length ? 'Falta a intenção psicológica.' : 'Ainda não analisado.'));
   };
@@ -823,7 +835,7 @@ function dentro(i) {
       el('div', { className: 'partes' }, ...i.partes.map((p, k) => p.endsWith('.mp4')
         ? el('video', { controls: true, preload: 'metadata', playsInline: true, src: arquivo(i, p), 'aria-label': `Parte ${k + 2} do post` })
         : el('img', { src: arquivo(i, p), alt: `Parte ${k + 2} do post`, loading: 'lazy' })))),
-    estrutura.length && el('section', { className: 'bloco' }, el('h3', {}, 'Estrutura'), (() => {
+    estrutura.length && secao('Estrutura', (() => {
       const [dl, par] = lerFicha();
       estrutura.forEach((x, k) => par(x.de_s != null && x.ate_s != null ? `${num(x.de_s)} a ${num(x.ate_s)} s` : `Parte ${k + 1}`, texto(x.descricao)));
       return dl;
@@ -835,7 +847,7 @@ function dentro(i) {
     bloco('som', 'Sound design e trilha', s.intencao_psicologica, ['Trilha', texto(s.trilha)], ['Efeitos', pontos(s.efeitos_sonoros, x => comIntencao(x, quando(x.quando, x.som)))], ['Voz', texto(s.voz)]),
     bloco('motion_tipografia', 'Motion e tipografia', m.intencao_psicologica, ['Tipografia', texto(m.tipografia)], ['Animação', texto(m.animacao_texto)], ['Momentos', texto(m.momentos_texto)],
       ['Textos', pontos(m.textos_na_tela, texto)], ['Cor', texto(m.cor)], ['Elementos', pontos(m.elementos_graficos, texto)], ['Efeitos', pontos(m.efeitos, texto)]),
-    (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && el('section', { className: 'bloco' }, el('h3', {}, 'Para replicar'), (() => {
+    (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && secao('Para replicar', (() => {
       const [dl, par] = lerFicha();
       par('Material', texto(i.rep.material_necessario)); par('Ferramenta', texto(i.rep.ferramenta_provavel)); par('Recriar com', i.rep.rota_ferramenta && nomeDe('rota_ferramenta', i.rep.rota_ferramenta));
       par('Dificuldade', i.rep.dificuldade && nomeDe('dificuldade', i.rep.dificuldade)); par('Atenção', texto(i.rep.pontos_criticos));
