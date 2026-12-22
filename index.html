@@ -109,7 +109,7 @@ body.descendo .topo:not(:focus-within) { transform: translateY(-100%); }
 .escolha option { background: var(--painel); color: var(--texto); font-weight: 400; }
 .escolha .ico { position: absolute; right: 14px; top: 12px; width: 16px; height: 16px; pointer-events: none; }
 .escolha select.ativo + .ico { color: #191919; }
-.abrir-menu { display: none; }
+.abrir-menu, .fechar-menu { display: none; }
 
 .titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px var(--margem) 20px; min-height: 68px; }
 h1 { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
@@ -231,20 +231,28 @@ p.falta { margin: 0; }
   .lateral { width: min(320px, 86vw); }
   .lateral:not(:popover-open) { display: none; }
   .lateral::backdrop { background: rgba(0,0,0,.66); }
+  .pilula.fechar-menu { display: inline-flex; position: absolute; top: 14px; right: 12px; }
   .nav { min-height: 44px; }
-  .busca { flex-basis: calc(100% - 64px); order: 2; height: 48px; padding: 0 7px 0 18px; }
+  .busca { flex-basis: calc(100% - 64px); order: 2; height: 48px; padding: 0 3px 0 18px; }
+  .busca button { width: 40px; height: 40px; }
+  .prompt summary { padding: 10px 0; margin: -10px 0; }
   .pilula.abrir-menu { order: 1; width: 48px; height: 48px; }
-  .eixos { display: flex; gap: 8px; order: 3; flex: 0 0 calc(100% + 2 * var(--margem)); margin: 0 calc(-1 * var(--margem)); padding: 0 var(--margem); overflow-x: auto; scrollbar-width: none; }
+  .eixos { display: flex; gap: 8px; order: 3; flex: 0 0 calc(100% + 2 * var(--margem)); margin: -5px calc(-1 * var(--margem)); padding: 5px 40px 5px var(--margem); overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
   .escolha { flex: none; }
+  .escolha:has(select.ativo) { order: -1; }
   .eixos select { max-width: 180px; }
   .marcar { width: 44px; height: 44px; }
   .cartao .copiar-prompt { min-height: 40px; padding: 0 16px; }
   .barra { left: 50%; bottom: 12px; }
   dialog { width: 100vw; height: 100dvh; max-height: none; border-radius: 0; }
   .det, .det.em-pe { grid-template: "video" "painel" "dentro" / minmax(0, 1fr); padding: 0 12px 24px; }
-  .det.em-pe .det-video { width: min(100%, (100dvh - 330px) * var(--prop)); justify-self: center; }
+  .det.em-pe .det-video { width: min(100%, max(100dvh - 330px, 60dvh) * var(--prop)); justify-self: center; }
   .det-topo { padding: 12px; }
   .det-topo .pilula { width: 44px; min-height: 44px; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  .lateral { overflow-y: auto; }
+  .rolagem { flex: none; overflow: visible; }
 }
 @media (max-width: 480px) {
   .barra { width: calc(100% - 24px); gap: 4px; padding-left: 18px; }
@@ -323,6 +331,7 @@ p.falta { margin: 0; }
 
 <aside class="lateral" id="menu" popover aria-label="Classificação das referências">
   <p class="marca">Codex</p>
+  <button type="button" class="pilula redonda fechar-menu" popovertarget="menu" popovertargetaction="hide" aria-label="Fechar classificação"><svg class="ico" aria-hidden="true"><use href="#i-fechar"/></svg></button>
   <div class="abas" role="tablist" aria-label="Frente" id="abas"></div>
   <div class="rolagem">
     <div class="grupo" id="navGeral"></div>
@@ -614,6 +623,7 @@ function nav(destino, nome, ico, ativo, conta, acao, existe = () => true) {
   navs.push(() => { s.hidden = !existe(); s.setAttribute('aria-pressed', ativo()); b.textContent = conta(); });
 }
 const irAoTopo = () => scrollTo(0, 0);
+new ResizeObserver(([t]) => { document.documentElement.style.scrollPaddingTop = t.target.offsetHeight + 8 + 'px'; }).observe(document.querySelector('.topo'));
 let rolagem = 0;
 addEventListener('scroll', () => {
   if (Math.abs(scrollY - rolagem) < 8) return;   // ignora tremor do dedo
@@ -676,7 +686,7 @@ function seletores() {
     s.value = filtro[k]; s.parentElement.hidden = !ha.length; s.classList.toggle('ativo', !!filtro[k]);
   }
 }
-for (const k of Object.keys(SELETORES)) $(k).addEventListener('change', () => { filtro[k] = $(k).value; irAoTopo(); desenhar(); });
+for (const k of Object.keys(SELETORES)) $(k).addEventListener('change', () => { filtro[k] = $(k).value; $(k).closest('.eixos').scrollLeft = 0; irAoTopo(); desenhar(); });
 $('busca').addEventListener('input', () => { filtro.busca = $('busca').value; irAoTopo(); desenhar(); });
 $('ordenar').addEventListener('change', () => { irAoTopo(); desenhar(); });
 $('formBusca').addEventListener('submit', e => { e.preventDefault(); $('busca').value ? $('busca').blur() : $('busca').focus(); });
@@ -912,6 +922,8 @@ det.addEventListener('keydown', e => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.target.tagName === 'VIDEO') return;
   if (e.key === 'ArrowLeft') andar(-1); else if (e.key === 'ArrowRight') andar(1);
 });
+history.scrollRestoration = 'manual';
+if (history.state?.det) history.replaceState(null, '');
 addEventListener('popstate', () => { if (det.open) det.close(); });
 det.addEventListener('close', () => {
   if (det.open) return;  // reaberto antes de o aviso de fechamento chegar
