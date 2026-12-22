@@ -3,7 +3,7 @@ body:not(.aberto) .lateral, body:not(.aberto) .conteudo, body:not(.aberto) .barr
 body.aberto .porta { display: none; }
 
 /* Landing page */
-.porta { min-height: 100dvh; display: grid; grid-template-rows: auto auto auto auto auto; padding: 24px var(--margem); }
+.porta { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto auto; padding: 24px var(--margem); }
 .porta .marca { padding: 0; }
 .porta-meio { align-self: center; max-width: 720px; padding: clamp(48px, 12vh, 120px) 0 clamp(40px, 8vh, 80px); }
 .porta h1 { font-size: clamp(34px, 6vw, 64px); line-height: 1.04; letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
