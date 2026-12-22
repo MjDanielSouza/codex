@@ -917,7 +917,7 @@ function painel(i) {
   for (const [t, k] of [['Usos', 'usos'], ['Curtidas', 'curtidas'], ['Envios', 'envios'], ['Repostagens', 'reposts']]) par(t, i.d[k] && i.d[k].toLocaleString('pt-BR'));
   if (ficha.children.length) p.append(secao('', 'Medidas', ficha));
 
-  if (i.hashtags.length) p.append(el('div', {}, el('h3', {}, 'Hashtags'), el('div', { className: 'etiquetas' }, ...i.hashtags.map(t => {
+  if (i.hashtags.length) p.append(secao('', 'Hashtags', el('div', { className: 'etiquetas' }, ...i.hashtags.map(t => {
     const b = el('button', { type: 'button', title: 'Buscar por ' + t }, t);
     b.addEventListener('click', () => { det.close(); limparFiltros(); $('busca').value = filtro.busca = t; desenhar(); });
     return b;
