@@ -893,7 +893,7 @@ function painel(i) {
   p.append(i.prompt ? el('details', { className: 'prompt' }, el('summary', {}, i.refinado ? 'Prompt de replicação' : 'Prompt provisório'), el('pre', {}, i.prompt))
     : el('p', { className: 'autor' }, 'O prompt de replicação ainda não foi escrito.'));
   const { estilo, padrao } = i.resumo;
-  if (estilo || padrao) p.append(el('section', { className: 'estilo' }, el('h3', {}, 'Estilo e padrão'),
+  if (estilo || padrao) p.append(secao('estilo', 'Estilo e padrão',
     el('p', {}, estilo && el('strong', {}, texto(estilo)), texto(padrao)), i.serve && el('p', {}, 'Serve para: ' + i.serve)));
 
   const [cl, classe] = lerFicha(), falta = () => el('span', { className: 'pendente' }, 'A classificar');
