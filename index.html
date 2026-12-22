@@ -251,8 +251,8 @@ p.falta { margin: 0; }
   .det.em-pe .det-video { width: min(100%, max(100dvh - 330px, 60dvh) * var(--prop)); justify-self: center; }
   .det-topo { padding: 12px; }
   .dentro > details + details { margin-top: 8px; }
-  .dentro summary { padding: 14px 0; margin: -14px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .dentro details[open] > summary { margin-bottom: -6px; }
+  .dentro summary, .painel details:not(.prompt) > summary { padding: 14px 0; margin: -14px 0; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .dentro details[open] > summary, .painel details[open]:not(.prompt) > summary { margin-bottom: -6px; }
   .det-topo .pilula { width: 44px; min-height: 44px; }
 }
 @media (max-width: 900px) and (max-height: 700px) {
@@ -810,8 +810,8 @@ const AVISO = { provisoria: 'Análise provisória: textos ainda não conferidos 
 
 // No celular os blocos da análise abrem no toque, senão a janela passa de dez telas; no computador ficam abertos como sempre.
 const estreito = matchMedia('(max-width: 900px)');
-const secao = (nome, ...filhos) => estreito.matches ? el('details', { className: 'bloco' }, el('summary', {}, nome), ...filhos)
-  : el('section', { className: 'bloco' }, el('h3', {}, nome), ...filhos);
+const secao = (classe, nome, ...filhos) => estreito.matches ? el('details', { className: classe }, el('summary', {}, nome), ...filhos)
+  : el('section', { className: classe }, el('h3', {}, nome), ...filhos);
 // Coluna esquerda: quadros, estrutura e os cinco blocos da ficha técnica.
 function dentro(i) {
   const f = i.ficha, fora = new Set(lista(i.a.nao_se_aplica));
@@ -823,7 +823,7 @@ function dentro(i) {
     if (fora.has(chave)) return null;
     const [dl, par] = lerFicha();
     pares.forEach(p => par(...p));
-    return secao(nome, dl.children.length ? dl : null,
+    return secao('bloco', nome, dl.children.length ? dl : null,
       texto(intencao) ? el('p', { className: 'intencao' }, el('strong', {}, 'Intenção psicológica'), texto(intencao))
         : el('p', { className: 'pendente' }, dl.children.length ? 'Falta a intenção psicológica.' : 'Ainda não analisado.'));
   };
@@ -835,7 +835,7 @@ function dentro(i) {
       el('div', { className: 'partes' }, ...i.partes.map((p, k) => p.endsWith('.mp4')
         ? el('video', { controls: true, preload: 'metadata', playsInline: true, src: arquivo(i, p), 'aria-label': `Parte ${k + 2} do post` })
         : el('img', { src: arquivo(i, p), alt: `Parte ${k + 2} do post`, loading: 'lazy' })))),
-    estrutura.length && secao('Estrutura', (() => {
+    estrutura.length && secao('bloco', 'Estrutura', (() => {
       const [dl, par] = lerFicha();
       estrutura.forEach((x, k) => par(x.de_s != null && x.ate_s != null ? `${num(x.de_s)} a ${num(x.ate_s)} s` : `Parte ${k + 1}`, texto(x.descricao)));
       return dl;
@@ -847,7 +847,7 @@ function dentro(i) {
     bloco('som', 'Sound design e trilha', s.intencao_psicologica, ['Trilha', texto(s.trilha)], ['Efeitos', pontos(s.efeitos_sonoros, x => comIntencao(x, quando(x.quando, x.som)))], ['Voz', texto(s.voz)]),
     bloco('motion_tipografia', 'Motion e tipografia', m.intencao_psicologica, ['Tipografia', texto(m.tipografia)], ['Animação', texto(m.animacao_texto)], ['Momentos', texto(m.momentos_texto)],
       ['Textos', pontos(m.textos_na_tela, texto)], ['Cor', texto(m.cor)], ['Elementos', pontos(m.elementos_graficos, texto)], ['Efeitos', pontos(m.efeitos, texto)]),
-    (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && secao('Para replicar', (() => {
+    (i.rep.material_necessario || i.rep.ferramenta_provavel || i.rep.pontos_criticos) && secao('bloco', 'Para replicar', (() => {
       const [dl, par] = lerFicha();
       par('Material', texto(i.rep.material_necessario)); par('Ferramenta', texto(i.rep.ferramenta_provavel)); par('Recriar com', i.rep.rota_ferramenta && nomeDe('rota_ferramenta', i.rep.rota_ferramenta));
       par('Dificuldade', i.rep.dificuldade && nomeDe('dificuldade', i.rep.dificuldade)); par('Atenção', texto(i.rep.pontos_criticos));
@@ -903,7 +903,7 @@ function painel(i) {
   classe('Gênero', nomes('genero_edicao', 'genero')); classe('Técnica', nomes('tecnica', 'tecnica')); classe('Segmento', nomes('segmento', 'segmento'));
   classe('Mecânica', nomes('mecanica_edicao', 'mecanica')); classe('Linguagem', nomes('linguagem_visual', 'linguagem')); classe('Intenção', nomes('intencao_cliente', 'intencao'));
   classe('Material', nomes('formato_material', 'material')); classe('Energia', nomes('energia_visual', 'energia')); classe('Tema', i.tema);
-  p.append(el('section', {}, el('h3', {}, 'Classificação'), cl));
+  p.append(secao('', 'Classificação', cl));
 
   const [ficha, par] = lerFicha(), f = formato(i), m = i.m, nt = i.nota, tr = i.som?.trilha, tz = i.tr;
   par('Resolução', i.w && `${i.w} × ${i.h}` + (f ? ` (${f.nome})` : '')); par('Duração', m.duracao_s && tempo(m.duracao_s)); par('Quadros', m.fps && num(m.fps, 2) + ' fps');
@@ -915,7 +915,7 @@ function painel(i) {
   par('Nota', nt && `${nt.total} de 100 (viralização ${nt.viral}/50 · produção ${nt.producao}/50)`);
   par('Publicado', i.publicado && new Date(i.publicado + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }));
   for (const [t, k] of [['Usos', 'usos'], ['Curtidas', 'curtidas'], ['Envios', 'envios'], ['Repostagens', 'reposts']]) par(t, i.d[k] && i.d[k].toLocaleString('pt-BR'));
-  if (ficha.children.length) p.append(el('section', {}, el('h3', {}, 'Medidas'), ficha));
+  if (ficha.children.length) p.append(secao('', 'Medidas', ficha));
 
   if (i.hashtags.length) p.append(el('div', {}, el('h3', {}, 'Hashtags'), el('div', { className: 'etiquetas' }, ...i.hashtags.map(t => {
     const b = el('button', { type: 'button', title: 'Buscar por ' + t }, t);
