@@ -332,6 +332,7 @@ p.falta { margin: 0; }
   <symbol id="i-depois" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
 </svg>
 
 <aside class="lateral" id="menu" popover aria-label="Classificação das referências">
@@ -640,6 +641,8 @@ addEventListener('scroll', () => {
 }, { passive: true });
 nav('navGeral', 'Todas as referências', 'todos', () => !filtro.so && !filtro.tipo && !filtro.mecanica && !filtro.linguagem && !filtro.tema, () => daFrente().length,
   () => Object.assign(filtro, { so: false, tipo: '', mecanica: '', linguagem: '', tema: '' }));
+// Atalho para a ordem "Últimas a entrar"; clicar de novo volta para a maior nota.
+nav('navGeral', 'Recentes', 'relogio', () => $('ordenar').value === 'entrada', () => '', () => { $('ordenar').value = $('ordenar').value === 'entrada' ? 'nota' : 'entrada'; });
 nav('navGeral', 'Selecionadas', 'marcar', () => filtro.so, () => daFrente().filter(i => sel.has(i.id)).length, () => { filtro.so = !filtro.so; });
 const temas = [...new Set(itens.map(i => i.tema).filter(Boolean))].sort(ordem);
 // Mecânica e linguagem aparecem sempre, mesmo zeradas: são a taxonomia fixa do Codex.
