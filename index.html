@@ -777,9 +777,18 @@ function telaVideo(i) {
   };
   if (SITE) {
     const o = i.origem, vivo = o.estado === 'ok' || o.estado === 'nao-confirmado', emb = vivo && embutido(i);
-    if (i.arq.video) {   // prévia no Drive: toca na própria janela, pelo player do Drive (o único jeito que o Drive aceita)
+    const doDrive = () => el('iframe', { src: `https://drive.google.com/file/d/${encodeURIComponent(i.arq.video)}/preview`, allow: 'autoplay; fullscreen', allowFullscreen: true, title: 'Vídeo de referência: ' + i.titulo });
+    if (i.arq.direto) {   // réplica própria no Cloudinary: player do navegador; se falhar, volta para o Drive
       if (i.w && i.h) proporcao(i.w, i.h);
-      tela.append(el('iframe', { src: `https://drive.google.com/file/d/${encodeURIComponent(i.arq.video)}/preview`, allow: 'autoplay; fullscreen', allowFullscreen: true, title: 'Vídeo de referência: ' + i.titulo }));
+      const v = el('video', { controls: true, loop: true, playsInline: true, preload: 'metadata', muted: mudo, 'aria-label': 'Vídeo de referência: ' + i.titulo });
+      if (i.arq.capa) v.poster = arquivo(i, i.arq.capa);
+      v.addEventListener('volumechange', () => { mudo = v.muted; });
+      v.addEventListener('error', () => v.hasAttribute('src') && (i.arq.video ? tela.replaceChildren(doDrive()) : semVideo()));
+      v.src = i.arq.direto;
+      tela.append(v);
+    } else if (i.arq.video) {   // prévia no Drive: toca na própria janela, pelo player do Drive (o único jeito que o Drive aceita)
+      if (i.w && i.h) proporcao(i.w, i.h);
+      tela.append(doDrive());
     } else if (emb) {
       proporcao(1 / (1 / (i.w && i.h ? i.w / i.h : 9 / 16) + emb.extra), 1);
       tela.append(el('iframe', { src: emb.src, loading: 'lazy', allow: 'autoplay; fullscreen; encrypted-media', allowFullscreen: true, referrerPolicy: 'strict-origin-when-cross-origin', title: `Post original de ${i.autor || 'autor não informado'}: ${i.titulo}` }));

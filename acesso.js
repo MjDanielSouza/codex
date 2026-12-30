@@ -113,9 +113,9 @@ async function carregar(ler, colecao) {
     const d = detalhes[i.id] || {};
     const temVideo = i.tem_video; delete i.tem_video;
     Object.assign(i, d, {
-      arquivos: { video: d.video || null, tem_video: temVideo, capa: capa[i.id] ? 'data:image/jpeg;base64,' + capa[i.id] : null, quadros: null, audio: null, partes: [] },
+      arquivos: { video: d.video || null, direto: d.video_direto || null, tem_video: temVideo, capa: capa[i.id] ? 'data:image/jpeg;base64,' + capa[i.id] : null, quadros: null, audio: null, partes: [] },
     });
-    delete i.video;
+    delete i.video; delete i.video_direto;
   }
   return { taxonomia: grade[0].taxonomia, itens, total: meta.total || itens.length };
 }
